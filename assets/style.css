@@ -1,4 +1,6 @@
-:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0b1020);--card:light-dark(#ffffff,#131a2e);--ink:light-dark(#111827,#e8ecf6);--muted:light-dark(#566074,#a3adc2);--line:light-dark(#e3e7ef,#26304a);--brand:light-dark(#15803d,#4ade80);--brand2:light-dark(#0f5132,#86efac);--soft:light-dark(#eef7f1,#12251b)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0b1020);--card:light-dark(#ffffff,#131a2e);--ink:light-dark(#111827,#e8ecf6);--muted:light-dark(#566074,#a3adc2);--line:light-dark(#e3e7ef,#26304a);--brand:light-dark(#15803d,#4ade80);--brand2:light-dark(#0f5132,#86efac);--soft:light-dark(#eef7f1,#12251b);--brandbg:#15803d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+span.note,small.note,b.note,em.note{background:none;padding:0;border-radius:0}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
 h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.2;margin:0 0 .4em;letter-spacing:-.01em}
@@ -36,7 +38,7 @@ a.ch:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(0,0,0,.35
 .tile .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--soft)}
 .tile h3{font-size:18px;margin:0}.tile p{margin:0;color:var(--muted);font-size:15px}
 .btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:11px 16px;border-radius:12px;font:600 15px Lexend,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--c,var(--brand));border-color:transparent;color:#fff}.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn.pri{background:var(--c,var(--brandbg));border-color:transparent;color:#fff}.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.list a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 .empty{color:var(--muted);font-size:15px;padding:12px;border:1px dashed var(--line);border-radius:12px}
@@ -117,3 +119,5 @@ details.ck summary::after{content:'▾';font-size:18px;color:var(--muted);transi
 .backlink:hover{border-color:var(--c,var(--brand));background:var(--soft)}
 .chband{margin-top:12px}
 @media print{.backlink{display:none}}
+
+a.tile.tlink{text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}a.tile.tlink:hover{transform:translateY(-2px);border-color:var(--brand);box-shadow:0 8px 20px -12px rgba(0,0,0,.35)}.tile .tgo{margin-top:auto;font:600 14px Lexend,sans-serif;color:var(--brand)}

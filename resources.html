@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script id="bm-theme">(function(){var d=document.documentElement,K='bm.theme',t='light';try{t=localStorage.getItem(K)||'light'}catch(e){}d.setAttribute('data-theme',t);
+function lab(){var b=document.getElementById('bmTheme');if(b){b.textContent=t==='dark'?'☀️ Light':'🌙 Dark';b.title='Switch to '+(t==='dark'?'light':'dark')+' mode';b.setAttribute('aria-label',b.title)}}
+window.BMtheme=function(v){t=v||(t==='dark'?'light':'dark');d.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}lab();try{if(parent!==window&&parent.BMthemeSync)parent.BMthemeSync(t)}catch(e){}};
+addEventListener('storage',function(e){if(e.key===K&&e.newValue){t=e.newValue;d.setAttribute('data-theme',t);lab()}});
+function add(){if(document.getElementById('bmTheme'))return;var nav=document.querySelector('nav.crumbs')||document.getElementById('nav')||document.querySelector('header nav');var b=document.createElement('button');b.id='bmTheme';b.type='button';b.className='bm-theme';b.onclick=function(){BMtheme()};if(nav)nav.appendChild(b);else if(document.body){b.className+=' float';document.body.appendChild(b)}else return;lab()}
+function watch(){add();try{new MutationObserver(function(){if(!document.getElementById('bmTheme'))add()}).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();</script><style id="bm-theme-css">.bm-theme{border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111827);border-radius:999px;padding:5px 12px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:4px;white-space:nowrap}.bm-theme:hover{filter:brightness(.95)}#nav .bm-theme,header .bm-theme.inv{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.95}.mode-teacher .bm-theme{background:transparent;color:#f8fafc;border-color:#475569}.bm-theme.float{position:fixed;right:12px;bottom:12px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.2)}</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter resources · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);align-items:flex-start}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:24px}
+.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:#dcfce7}.qopts button.wrong{border-color:#dc2626;background:#fee2e2}
+.rtabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.rtabs a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font:600 15px Lexend,sans-serif;color:var(--ink)}.rtabs a[aria-current]{background:var(--brandbg);border-color:var(--brandbg);color:#fff}
+.lvl{font:700 20px Lexend,sans-serif;margin:26px 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.rc .hd{display:flex;gap:12px;align-items:center}.rc .num{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 16px Lexend,sans-serif}
+.rc .hd b{font:600 16px Lexend,sans-serif;line-height:1.25}.rc .hd a{text-decoration:none}
+.rc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rc li a{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:var(--soft);text-decoration:none;color:var(--ink);font-size:15px}.rc li a:hover{filter:brightness(.97)}
+.rc li a{flex-wrap:wrap;row-gap:2px}.rc li a span{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.rc .soon{color:var(--muted);font-size:14px;padding:4px 2px}
+.rc.dim{opacity:.75}
+.cont summary{cursor:pointer;font:600 14px Lexend,sans-serif;color:var(--brand);padding:2px}.cont .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.cont b{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.cont ol{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.45}@media(max-width:520px){.cont .cols{grid-template-columns:1fr}}
+.filt{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:8px}
+
+</style></head>
+<body data-page="resources" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./index.html">‹ Home</a>
+<section class="hero" style="padding-bottom:0"><h1 id="rh"></h1><p id="rp"></p></section>
+<div class="rtabs" id="tabs" role="tablist"></div>
+<section class="st-card" id="sum"></section>
+<div id="list"></div>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/contents.js"></script><script src="./assets/app.js"></script>
+<script>
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+</script>
+<script>
+(function () {
+  var R = { lessons: ['🧪', 'Interactive lessons', 'Step-by-step lessons, live simulations and an exam-style quiz for every chapter. They work offline once opened.'],
+    videos: ['🎬', 'Animated videos', 'Short animations of the hardest processes, from the Prohabs YouTube channel. More videos are added through the year.'],
+    notes: ['📘', 'Coursebook and notes', 'Coursebook chapters, plus flashcards and a mind map of key terms for every chapter.'],
+    practice: ['📝', 'Exam practice', 'Topic questions in the style of Papers 1, 2 and 4 with mark schemes, plus a quiz for every chapter.'] };
+  var q = new URLSearchParams(window.__VQ != null ? window.__VQ : location.search), r = q.get('r'); if (!R[r]) r = 'lessons';
+  var chs = SITE.courses.alevel.chapters, onlyHas = false;
+  var fix = function (u) { return u ? (/^https?:/.test(u) ? u : u.indexOf('../') === 0 ? './' + u.slice(3) : './as-a-level/' + u) : ''; };
+  var ext = function (u) { return /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''; };
+  var li = function (href, icon, text, note) { return '<li><a href="' + href + '"' + ext(href) + '>' + icon + ' ' + esc(text) + (note ? '<span>' + esc(note) + '</span>' : '') + '</a></li>'; };
+  function items(c) {
+    var out = [];
+    if (r === 'lessons') { if (c.interactive) { var k = (window.BM_CONTENTS || {})[c.n] || {}; out.push(li(fix(c.interactive), '▶️', 'Open the lesson', (k.lessons ? k.lessons.length + ' lessons · ' : '') + (k.sims ? k.sims.length + ' simulations · ' : '') + 'quiz')); } }
+    if (r === 'videos') (c.videos || []).forEach(function (v) { out.push(li(v.url, '🎬', v.title, 'YouTube')); });
+    if (r === 'notes') { (c.coursebook || []).forEach(function (b) { out.push(li(fix(b.url), '📘', b.title, 'PDF')); });
+      out.push(li('./as-a-level/flashcards.html?c=' + c.n, '🃏', 'Flashcards', 'Key terms')); out.push(li('./as-a-level/mindmap.html?c=' + c.n, '🧠', 'Mind map', 'Whole chapter')); }
+    if (r === 'practice') { if (c.practice) out.push(li(fix(c.practice), '📝', 'Topic questions', 'Paper 1 and 2 style + mark scheme')); if (c.interactive) out.push(li(fix(c.interactive) + '?go=quiz', '✅', 'Chapter quiz', '10 questions')); }
+    return out;
+  }
+  function contents(c) {
+    var k = (window.BM_CONTENTS || {})[c.n]; if (!k) return '';
+    var ol = function (a) { return '<ol>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
+    return '<details class="cont"><summary>What is inside</summary><div class="cols"><div><b>Lessons</b>' + ol(k.lessons || []) + '</div><div><b>Simulations</b>' + ol(k.sims || []) + '</div></div></details>';
+  }
+  function soonText() { return r === 'videos' ? 'Videos for this chapter are coming soon.' : r === 'notes' ? 'Coursebook notes coming soon.' : 'Coming soon.'; }
+  function draw() {
+    $('#rh').textContent = R[r][0] + ' ' + R[r][1]; $('#rp').textContent = R[r][2]; document.title = R[r][1] + ' · Biology Masterclass';
+    $('#tabs').innerHTML = Object.keys(R).map(function (k) { return '<a href="?r=' + k + '"' + (k === r ? ' aria-current="page"' : '') + ' data-r="' + k + '">' + R[k][0] + ' ' + R[k][1] + '</a>'; }).join('');
+    var withRes = chs.filter(function (c) { return r === 'videos' ? (c.videos || []).length : r === 'notes' ? true : r === 'lessons' ? !!c.interactive : !!(c.practice || c.interactive); }).length;
+    var nv = chs.reduce(function (a, c) { return a + (c.videos || []).length; }, 0), nb = chs.filter(function (c) { return (c.coursebook || []).length; }).length;
+    var line = r === 'videos' ? '<b>' + nv + '</b> video' + (nv === 1 ? '' : 's') + ' so far, in <b>' + withRes + '</b> of 19 chapters.' + (SITE.youtube ? ' <a href="' + SITE.youtube + '" target="_blank" rel="noopener">Open the YouTube channel ›</a>' : '')
+      : r === 'notes' ? 'Flashcards and mind maps for all <b>19</b> chapters · coursebook PDFs for <b>' + nb + '</b> chapter' + (nb === 1 ? '' : 's') + ' so far.'
+      : r === 'practice' ? 'Topic questions and quizzes for <b>' + withRes + '</b> of 19 chapters. For full papers, try <a href="./mock.html">📝 Mock exams</a> or <a href="./rush.html">⚡ Question Rush</a>.'
+      : 'Interactive lessons for <b>' + withRes + '</b> of 19 chapters.';
+    $('#sum').innerHTML = '<p style="margin:0">' + line + '</p>' + (r === 'videos' ? '<label class="filt"><input type="checkbox" id="only"' + (onlyHas ? ' checked' : '') + '> Show only chapters that have videos</label>' : '');
+    var o = $('#only'); if (o) o.onchange = function () { onlyHas = o.checked; draw(); };
+    var html = '';
+    [['AS Level', 'AS'], ['A Level', 'A']].forEach(function (L) {
+      var cs = chs.filter(function (c) { return c.level === L[1] || (L[1] === 'A' && c.level !== 'AS'); });
+      var cards = cs.map(function (c) { var it = items(c); if (onlyHas && !it.length) return '';
+        return '<div class="rc' + (it.length ? '' : ' dim') + '"><div class="hd"><span class="num" style="background:' + (c.colour || '#15803d') + '">' + c.n + '</span><a href="./as-a-level/chapter.html?c=' + c.n + '"><b>' + esc(c.title) + '</b></a></div>' + (it.length ? '<ul>' + it.join('') + '</ul>' : '<p class="soon">' + soonText() + '</p>') + (r === 'lessons' ? contents(c) : '') + '</div>'; }).join('');
+      if (cards) html += '<h2 class="lvl">' + L[0] + ' <small class="note">Chapters ' + cs[0].n + '–' + cs[cs.length - 1].n + '</small></h2><div class="rgrid">' + cards + '</div>';
+    });
+    $('#list').innerHTML = html || '<p class="note">Nothing here yet.</p>';
+  }
+  $('#tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-r]'); if (!a) return; e.preventDefault(); r = a.dataset.r; try { history.replaceState(null, '', '?r=' + r); } catch (x) {} draw(); window.scrollTo(0, 0); });
+  draw();
+})();
+</script>
+</body></html>

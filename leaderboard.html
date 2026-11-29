@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script id="bm-theme">(function(){var d=document.documentElement,K='bm.theme',t='light';try{t=localStorage.getItem(K)||'light'}catch(e){}d.setAttribute('data-theme',t);
+function lab(){var b=document.getElementById('bmTheme');if(b){b.textContent=t==='dark'?'☀️ Light':'🌙 Dark';b.title='Switch to '+(t==='dark'?'light':'dark')+' mode';b.setAttribute('aria-label',b.title)}}
+window.BMtheme=function(v){t=v||(t==='dark'?'light':'dark');d.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}lab();try{if(parent!==window&&parent.BMthemeSync)parent.BMthemeSync(t)}catch(e){}};
+addEventListener('storage',function(e){if(e.key===K&&e.newValue){t=e.newValue;d.setAttribute('data-theme',t);lab()}});
+function add(){if(document.getElementById('bmTheme'))return;var nav=document.querySelector('nav.crumbs')||document.getElementById('nav')||document.querySelector('header nav');var b=document.createElement('button');b.id='bmTheme';b.type='button';b.className='bm-theme';b.onclick=function(){BMtheme()};if(nav)nav.appendChild(b);else if(document.body){b.className+=' float';document.body.appendChild(b)}else return;lab()}
+function watch(){add();try{new MutationObserver(function(){if(!document.getElementById('bmTheme'))add()}).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();</script><style id="bm-theme-css">.bm-theme{border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111827);border-radius:999px;padding:5px 12px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:4px;white-space:nowrap}.bm-theme:hover{filter:brightness(.95)}#nav .bm-theme,header .bm-theme.inv{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.95}.mode-teacher .bm-theme{background:transparent;color:#f8fafc;border-color:#475569}.bm-theme.float{position:fixed;right:12px;bottom:12px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.2)}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leaderboard · Biology Masterclass</title>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
 <style>
 .st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
-.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ctabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font:700 14px inherit;cursor:pointer;color:var(--ink)}.ctabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ctabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font:700 14px inherit;cursor:pointer;color:var(--ink)}.ctabs button[aria-pressed=true]{background:var(--brandbg);color:#fff;border-color:var(--brandbg)}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:18px 0 8px;flex-wrap:wrap}
 .pod{text-align:center;width:130px}.pod .blk{border-radius:14px 14px 0 0;color:#111;font:900 30px inherit;display:grid;place-items:center}.pod b{display:block;margin:6px 0 2px}.pod small{color:var(--muted)}
 .lb{width:100%;border-collapse:collapse;font-size:15px}.lb td,.lb th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.lb th{font-size:13px;color:var(--muted)}.lb tr.me{background:#fef9c3}

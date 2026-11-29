@@ -1,5 +1,5 @@
 /* Biology Masterclass service worker: offline support */
-const V = 'bm-v4';
+const V = 'bm-v7';
 const CORE = [
 "./",
 "index.html",
@@ -7,6 +7,7 @@ const CORE = [
 "mock.html",
 "rush.html",
 "leaderboard.html",
+"resources.html",
 "commands.html",
 "planner.html",
 "cards.html",
@@ -49,7 +50,8 @@ const CORE = [
 "as-a-level/practice/chapter-17.html",
 "as-a-level/practice/chapter-18.html",
 "as-a-level/practice/chapter-19.html",
-"as-a-level/practice/img/ch01_cell_letters.svg"
+"as-a-level/practice/img/ch01_cell_letters.svg",
+"assets/contents.js"
 ];
 const EXTRA = [
 "interactives/Biodiversity_Conservation_Interactive.html",

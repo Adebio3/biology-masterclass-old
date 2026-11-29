@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script id="bm-theme">(function(){var d=document.documentElement,K='bm.theme',t='light';try{t=localStorage.getItem(K)||'light'}catch(e){}d.setAttribute('data-theme',t);
+function lab(){var b=document.getElementById('bmTheme');if(b){b.textContent=t==='dark'?'☀️ Light':'🌙 Dark';b.title='Switch to '+(t==='dark'?'light':'dark')+' mode';b.setAttribute('aria-label',b.title)}}
+window.BMtheme=function(v){t=v||(t==='dark'?'light':'dark');d.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}lab();try{if(parent!==window&&parent.BMthemeSync)parent.BMthemeSync(t)}catch(e){}};
+addEventListener('storage',function(e){if(e.key===K&&e.newValue){t=e.newValue;d.setAttribute('data-theme',t);lab()}});
+function add(){if(document.getElementById('bmTheme'))return;var nav=document.querySelector('nav.crumbs')||document.getElementById('nav')||document.querySelector('header nav');var b=document.createElement('button');b.id='bmTheme';b.type='button';b.className='bm-theme';b.onclick=function(){BMtheme()};if(nav)nav.appendChild(b);else if(document.body){b.className+=' float';document.body.appendChild(b)}else return;lab()}
+function watch(){add();try{new MutationObserver(function(){if(!document.getElementById('bmTheme'))add()}).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();</script><style id="bm-theme-css">.bm-theme{border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111827);border-radius:999px;padding:5px 12px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:4px;white-space:nowrap}.bm-theme:hover{filter:brightness(.95)}#nav .bm-theme,header .bm-theme.inv{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.95}.mode-teacher .bm-theme{background:transparent;color:#f8fafc;border-color:#475569}.bm-theme.float{position:fixed;right:12px;bottom:12px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.2)}</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Revision planner · Biology Masterclass</title>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
@@ -7,7 +13,7 @@
 .st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);align-items:flex-start}
 .stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:24px}
-.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:#dcfce7}.qopts button.wrong{border-color:#dc2626;background:#fee2e2}
+.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:light-dark(#dcfce7,#14532d)}.qopts button.wrong{border-color:#dc2626;background:light-dark(#fee2e2,#4c0519)}
 .wk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.wk.now{border:2px solid var(--brand)}.wk h3{margin:0 0 8px;font-size:17px}.wk label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:15px}.wk label.done span{text-decoration:line-through;color:var(--muted)}
 .big{font:800 48px Lexend,sans-serif;line-height:1}
 

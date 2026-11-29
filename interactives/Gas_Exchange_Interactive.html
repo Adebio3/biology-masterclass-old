@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script id="bm-bridge">window.BM_CH=9;window.BM_COURSE="al";
+<meta charset="utf-8"><script id="bm-theme">(function(){var d=document.documentElement,K='bm.theme',t='light';try{t=localStorage.getItem(K)||'light'}catch(e){}d.setAttribute('data-theme',t);
+function lab(){var b=document.getElementById('bmTheme');if(b){b.textContent=t==='dark'?'☀️ Light':'🌙 Dark';b.title='Switch to '+(t==='dark'?'light':'dark')+' mode';b.setAttribute('aria-label',b.title)}}
+window.BMtheme=function(v){t=v||(t==='dark'?'light':'dark');d.setAttribute('data-theme',t);try{localStorage.setItem(K,t)}catch(e){}lab();try{if(parent!==window&&parent.BMthemeSync)parent.BMthemeSync(t)}catch(e){}};
+addEventListener('storage',function(e){if(e.key===K&&e.newValue){t=e.newValue;d.setAttribute('data-theme',t);lab()}});
+function add(){if(document.getElementById('bmTheme'))return;var nav=document.querySelector('nav.crumbs')||document.getElementById('nav')||document.querySelector('header nav');var b=document.createElement('button');b.id='bmTheme';b.type='button';b.className='bm-theme';b.onclick=function(){BMtheme()};if(nav)nav.appendChild(b);else if(document.body){b.className+=' float';document.body.appendChild(b)}else return;lab()}
+function watch(){add();try{new MutationObserver(function(){if(!document.getElementById('bmTheme'))add()}).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();})();</script><style id="bm-theme-css">.bm-theme{border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--ink,#111827);border-radius:999px;padding:5px 12px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;margin-left:4px;white-space:nowrap}.bm-theme:hover{filter:brightness(.95)}#nav .bm-theme,header .bm-theme.inv{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.95}.mode-teacher .bm-theme{background:transparent;color:#f8fafc;border-color:#475569}.bm-theme.float{position:fixed;right:12px;bottom:12px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.2)}</style><script id="bm-bridge">window.BM_CH=9;window.BM_COURSE="al";
 /* Biology Masterclass: classes, students, photos and results.
    Everything is stored only in this browser (localStorage). Nothing is uploaded. */
 (function () {
@@ -56,7 +62,7 @@
     results: function (everyClass) { var a = read(KS, []); if (everyClass) return a; var c = BM.cur(); return a.filter(function (r) { return (r.c || 'as') === c; }); },
     record: function (o) {
       var s = BM.byName(o.name); if (!s) return;
-      var a = read(KS, []); a.push({ t: Date.now(), c: BM.cur(), s: s.id, n: s.name, k: o.k, ch: o.ch || 0, sc: o.sc, mx: o.mx || 0 });
+      var a = read(KS, []); var e = { t: Date.now(), c: BM.cur(), s: s.id, n: s.name, k: o.k, ch: o.ch || 0, sc: o.sc, mx: o.mx || 0 }; if (o.x) e.x = o.x; a.push(e);
       if (a.length > 8000) a = a.slice(a.length - 8000);
       put(KS, JSON.stringify(a));
     },
@@ -71,6 +77,7 @@
         var e = m[x.s]; if (!e) return; e.last = Math.max(e.last, x.t);
         var c = e.ch[x.ch] || (e.ch[x.ch] = { game: 0, quiz: [], prac: [] });
         if (x.k === 'game') { e.game += x.sc; c.game += x.sc; }
+        else if (x.k === 'rush' || x.k === 'mock') { }
         else if (x.mx) { var b = x.k === 'quiz' ? e.quiz : e.prac; b[0] += x.sc; b[1] += x.mx; b[2]++; (x.k === 'quiz' ? c.quiz : c.prac).push(Math.round(x.sc / x.mx * 100)); }
       });
       return r.map(function (s) { return m[s.id]; });
@@ -120,31 +127,89 @@
   var KM = function () { return 'bm.my.' + (window.BM_USER || 'me'); };
   BM.myResults = function () { return read(KM(), []); };
   BM.myName = function () { return window.BM_NAME || window.BM_USER || 'Me'; };
-  BM.exportMine = function () { return JSON.stringify({ app: 'biology-masterclass-progress', v: 1, user: window.BM_USER || '', name: BM.myName(), saved: new Date().toISOString(), results: BM.myResults() }); };
+  BM.exportMine = function () { var d = { app: 'biology-masterclass-progress', v: 2, user: window.BM_USER || '', name: BM.myName(), saved: new Date().toISOString(), photo: BM.myPhoto(), results: BM.myResults() }; d.sig = BM.sig(JSON.stringify(d.results) + d.user); return JSON.stringify(d); };
+  BM.myPhoto = function (v) { var k = 'bm.photo.' + (window.BM_USER || 'me'); if (v === undefined) return raw(k) || ''; put(k, v); };
+  var SIGK = 'bm-progress-2026';
+  BM.sig = function (txt) { var h = 2166136261 >>> 0, t = SIGK + '|' + txt; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  BM.week = function (t) { var d = new Date(t || Date.now()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); var w1 = new Date(d.getFullYear(), 0, 4); var n = 1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7); return d.getFullYear() + '-W' + (n < 10 ? '0' : '') + n; };
+  BM.weekLabel = function (wk) { var m = /^(\d+)-W(\d+)$/.exec(wk); if (!m) return wk; var y = +m[1], n = +m[2], j4 = new Date(y, 0, 4), mon = new Date(j4); mon.setDate(j4.getDate() - (j4.getDay() + 6) % 7 + (n - 1) * 7); var sun = new Date(mon); sun.setDate(mon.getDate() + 6); var f = function (d) { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }; return f(mon) + ' – ' + f(sun); };
+  /* leaderboard rows for a class: Question Rush best (week and all time), mock average, activity */
+  BM.board = function (cid, wk) {
+    var keep = window.BM_CLS; if (cid) window.BM_CLS = cid; var r = BM.roster(), res = BM.results(); window.BM_CLS = keep; wk = wk || BM.week();
+    var m = {}; r.forEach(function (s) { m[s.id] = { name: s.name, id: s.id, rushW: 0, rushAll: 0, mocks: [], mockW: [], acts: 0, actsW: 0 }; });
+    res.forEach(function (x) { var e = m[x.s]; if (!e) return; var inW = BM.week(x.t) === wk; e.acts++; if (inW) e.actsW++;
+      if (x.k === 'rush') { e.rushAll = Math.max(e.rushAll, x.sc); if (inW) e.rushW = Math.max(e.rushW, x.sc); }
+      if (x.k === 'mock' && x.mx) { var p = Math.round(x.sc / x.mx * 100); e.mocks.push(p); if (inW) e.mockW.push(p); } });
+    return Object.keys(m).map(function (k) { var e = m[k]; e.mockAvg = e.mocks.length ? Math.round(e.mocks.reduce(function (a, b) { return a + b; }, 0) / e.mocks.length) : null; e.mockAvgW = e.mockW.length ? Math.round(e.mockW.reduce(function (a, b) { return a + b; }, 0) / e.mockW.length) : null; return e; });
+  };
+  BM.saveBoard = function (txt) { var d = JSON.parse(txt); if (!d || d.app !== 'biology-masterclass-leaderboard') throw new Error('This is not a leaderboard file'); put('bm.board', txt); return d; };
+  BM.loadBoard = function () { return read('bm.board', null); };
   if (window.BM_MODE === 'student') {
-    var me = function () { return { id: 'u:' + (window.BM_USER || 'me'), name: BM.myName(), photo: '' }; };
+    var me = function () { return { id: 'u:' + (window.BM_USER || 'me'), name: BM.myName(), photo: BM.myPhoto() }; };
     BM.classes = function () { return [{ id: 'me', name: 'Me', size: 1 }]; };
     BM.cur = function () { return 'me'; };
     BM.roster = function () { return [me()]; };
-    BM.byName = function () { return me(); };
+    BM.byName = function (n) { return n == null || String(n).trim().toLowerCase() === BM.myName().toLowerCase() ? me() : null; };
     BM.names = function () { return [BM.myName()]; };
-    BM.record = function (o) { if (o.k === 'game') return; var a = BM.myResults(); a.push({ t: Date.now(), k: o.k, ch: o.ch || 0, sc: o.sc, mx: o.mx || 0 }); put(KM(), JSON.stringify(a)); };
-    BM.results = function () { return BM.myResults().map(function (r) { return { t: r.t, c: 'me', s: me().id, n: BM.myName(), k: r.k, ch: r.ch, sc: r.sc, mx: r.mx }; }); };
+    BM.record = function (o) { if (o.k === 'game') return; var a = BM.myResults(), e = { t: Date.now(), k: o.k, ch: o.ch || 0, sc: o.sc, mx: o.mx || 0 }; if (o.x) e.x = o.x; a.push(e); put(KM(), JSON.stringify(a)); BM.logActivity(o.k); };
+    BM.results = function () { return BM.myResults().map(function (r) { return { t: r.t, c: 'me', s: me().id, n: BM.myName(), k: r.k, ch: r.ch, sc: r.sc, mx: r.mx, x: r.x }; }); };
     BM.classForChapter = function () { return 'me'; }; BM.setClassForChapter = function () {};
     BM.picker = function () { return '<div class="bm-pick" style="margin:8px 0;font-size:14px;color:#166534">✅ Your score will be saved to <b>My progress</b>.<select class="bm-cls" hidden><option value="me" selected></option></select><select class="bm-who" hidden><option selected>' + BM.myName().replace(/</g, '&lt;') + '</option></select></div>'; };
     BM.bindPicker = function () {};
   }
   /* ---- teacher: bring in a progress file sent by a student ---- */
   BM.importStudentFile = function (txt) {
-    var d = JSON.parse(txt); if (!d || d.app !== 'biology-masterclass-progress') throw new Error('This is not a student progress file');
+    var d = JSON.parse(txt); if (!d || d.app !== 'biology-masterclass-progress') throw new Error('This is not a student progress file'); var edited = d.v >= 2 && d.sig !== BM.sig(JSON.stringify(d.results || []) + (d.user || ''));
     var c = all(), hit = null, cls = null, u = String(d.user || '').toLowerCase();
     c.forEach(function (k) { k.roster.forEach(function (s) { if (!hit && s.user && s.user.toLowerCase() === u) { hit = s; cls = k; } }); });
     if (!hit) return { ok: false, user: d.user, name: d.name };
     var a = read(KS, []), seen = {};
     a.forEach(function (r) { if (r.s === hit.id) seen[r.t + r.k + r.ch] = 1; });
-    var n = 0; (d.results || []).forEach(function (r) { if (seen[r.t + r.k + r.ch]) return; a.push({ t: r.t, c: cls.id, s: hit.id, n: hit.name, k: r.k, ch: r.ch, sc: r.sc, mx: r.mx, from: 'student' }); n++; });
-    put(KS, JSON.stringify(a)); return { ok: true, user: d.user, name: hit.name, cls: cls.name, added: n };
+    var n = 0; (d.results || []).forEach(function (r) { if (seen[r.t + r.k + r.ch]) return; var e = { t: r.t, c: cls.id, s: hit.id, n: hit.name, k: r.k, ch: r.ch, sc: r.sc, mx: r.mx, from: 'student' }; if (r.x) e.x = r.x; a.push(e); n++; });
+    if (edited) return { ok: false, edited: true, user: d.user, name: d.name };
+    put(KS, JSON.stringify(a)); if (d.photo && !hit.photo) { hit.photo = d.photo; saveAll(c); } return { ok: true, user: d.user, name: hit.name, cls: cls.name, added: n };
   };
+  /* ---- study streaks, badges and personal stores (per signed-in student, or this browser on the website) ---- */
+  var UK = function (k) { return 'bm.' + k + '.' + (window.BM_USER || 'site'); };
+  BM.mine = function (k, d) { return read(UK(k), d); };
+  BM.saveMine = function (k, v) { put(UK(k), JSON.stringify(v)); };
+  var day = function (t) { var d = new Date(t || Date.now()); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  BM.today = day;
+  BM.logActivity = function (kind) { var a = BM.mine('days', {}); var d = day(); a[d] = (a[d] || 0) + 1; BM.saveMine('days', a); var c = BM.mine('counts', {}); c[kind] = (c[kind] || 0) + 1; BM.saveMine('counts', c); };
+  BM.streak = function () {
+    var a = BM.mine('days', {}); (window.BM_MODE === 'student' ? BM.myResults() : []).forEach(function (r) { a[day(r.t)] = 1; });
+    var n = 0, d = new Date(); if (!a[day(d)]) d.setDate(d.getDate() - 1);
+    while (a[day(d)]) { n++; d.setDate(d.getDate() - 1); }
+    var best = 0, run = 0, keys = Object.keys(a).sort(), prev = null;
+    keys.forEach(function (k) { var t = new Date(k + 'T12:00:00'); run = prev && (t - prev) / 864e5 < 1.5 ? run + 1 : 1; prev = t; best = Math.max(best, run); });
+    return { now: n, best: Math.max(best, n), days: keys.length, today: !!a[day()] };
+  };
+  BM.badges = function () {
+    var R = window.BM_MODE === 'student' ? BM.myResults() : [], st = BM.streak(), c = BM.mine('counts', {});
+    var q = R.filter(function (r) { return r.k === 'quiz' || r.k === 'practice'; }), mk = R.filter(function (r) { return r.k === 'mock'; }), ru = R.filter(function (r) { return r.k === 'rush'; });
+    var chs = {}; q.forEach(function (r) { chs[r.ch] = 1; });
+    var best = function (a, f) { return a.reduce(function (m, r) { return Math.max(m, f(r)); }, 0); };
+    var L = [
+      ['🌱', 'First step', 'Complete your first quiz or topic questions', q.length >= 1],
+      ['📚', 'Busy learner', 'Complete 10 quizzes or topic-question sets', q.length >= 10],
+      ['🗺️', 'Explorer', 'Try questions in 10 different chapters', Object.keys(chs).length >= 10],
+      ['🧬', 'Whole syllabus', 'Try questions in all 19 chapters', Object.keys(chs).length >= 19],
+      ['📝', 'Exam ready', 'Finish your first mock exam', mk.length >= 1],
+      ['🎯', 'Sharp shooter', 'Score 80% or more in a mock exam', best(mk, function (r) { return r.sc / r.mx; }) >= 0.8],
+      ['🏅', 'Mock marathon', 'Finish 5 mock exams', mk.length >= 5],
+      ['⚡', 'Quick thinker', 'Score 100 in Question Rush', best(ru, function (r) { return r.sc; }) >= 100],
+      ['🚀', 'Rush legend', 'Score 300 in Question Rush', best(ru, function (r) { return r.sc; }) >= 300],
+      ['🔥', 'On fire', 'Study 3 days in a row', st.best >= 3],
+      ['🗓️', 'Week warrior', 'Study 7 days in a row', st.best >= 7],
+      ['💎', 'Unstoppable', 'Study 30 days in a row', st.best >= 30],
+      ['🧠', 'Memory builder', 'Review 50 smart flashcards', (c.cards || 0) >= 50],
+      ['🔁', 'Learn from mistakes', 'Correct 20 of your mistakes', (c.fixed || 0) >= 20],
+      ['🗣️', 'Command of words', 'Get 15 command-word questions right', (c.cmd || 0) >= 15],
+      ['🧭', 'Planner', 'Set up your revision plan', !!BM.mine('plan', null)],
+    ];
+    return L.map(function (b) { return { icon: b[0], name: b[1], how: b[2], got: !!b[3] }; });
+  };
+  BM.addMistake = function (m) { var a = BM.mine('mistakes', []); if (a.some(function (x) { return x.q === m.q; })) return; a.push(m); BM.saveMine('mistakes', a.slice(-300)); };
 })();
 
 (function () {
@@ -187,6 +252,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   if (online && 'serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js').catch(function () {}); });
 })();
+;(function(){try{var g=new URLSearchParams(window.__VQ!=null?window.__VQ:location.search).get('go');if(!g)return;var tries=0,t=setInterval(function(){var a=document.querySelector('#nav a[data-r="'+g+'"]');if(a||++tries>40){clearInterval(t);if(a)a.click();}},100);}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gas Exchange</title>
