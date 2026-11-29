@@ -59,7 +59,7 @@ window.SITE = {
     igcse: {
       title: 'Cambridge IGCSE Biology',
       code: '0610',
-      blurb: 'Interactive lessons, simulations and topic practice for every topic of the 0610 syllabus (2026–2028), Core and Supplement, built in stages.',
+      blurb: 'Interactive lessons, simulations and topic practice for every topic of the 0610 syllabus (2026–2028), Core and Supplement. All 21 topics are ready.',
       chapters: [
  {
   "n": 1,
@@ -386,7 +386,7 @@ window.SITE = {
   "n": 12,
   "level": "IGCSE",
   "title": "Respiration",
-  "status": "building",
+  "status": "ready",
   "colour": "#ea580c",
   "summary": "Aerobic and anaerobic respiration and the oxygen debt.",
   "outcomes": [
@@ -405,13 +405,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG12_Respiration_Interactive.html"
  },
  {
   "n": 13,
   "level": "IGCSE",
   "title": "Excretion in humans",
-  "status": "building",
+  "status": "ready",
   "colour": "#ca8a04",
   "summary": "The kidneys, the liver, urea and excretion of waste.",
   "outcomes": [
@@ -427,13 +428,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG13_Excretion_Interactive.html"
  },
  {
   "n": 14,
   "level": "IGCSE",
   "title": "Coordination and response",
-  "status": "building",
+  "status": "ready",
   "colour": "#4f46e5",
   "summary": "Nervous control, sense organs, hormones, homeostasis and plant tropisms.",
   "outcomes": [
@@ -478,13 +480,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG14_Coordination_Interactive.html"
  },
  {
   "n": 15,
   "level": "IGCSE",
   "title": "Drugs",
-  "status": "building",
+  "status": "ready",
   "colour": "#be123c",
   "summary": "Medicinal drugs, antibiotics and resistance.",
   "outcomes": [
@@ -496,13 +499,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG15_Drugs_Interactive.html"
  },
  {
   "n": 16,
   "level": "IGCSE",
   "title": "Reproduction",
-  "status": "building",
+  "status": "ready",
   "colour": "#db2777",
   "summary": "Asexual and sexual reproduction in plants and humans, and sex hormones.",
   "outcomes": [
@@ -547,13 +551,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG16_Reproduction_Interactive.html"
  },
  {
   "n": 17,
   "level": "IGCSE",
   "title": "Inheritance",
-  "status": "building",
+  "status": "ready",
   "colour": "#2563eb",
   "summary": "Chromosomes, mitosis, meiosis, protein synthesis and monohybrid inheritance.",
   "outcomes": [
@@ -597,13 +602,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG17_Inheritance_Interactive.html"
  },
  {
   "n": 18,
   "level": "IGCSE",
   "title": "Variation and selection",
-  "status": "building",
+  "status": "ready",
   "colour": "#65a30d",
   "summary": "Variation, adaptation, natural and artificial selection.",
   "outcomes": [
@@ -629,13 +635,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG18_Variation_Selection_Interactive.html"
  },
  {
   "n": 19,
   "level": "IGCSE",
   "title": "Organisms and their environment",
-  "status": "building",
+  "status": "ready",
   "colour": "#047857",
   "summary": "Energy flow, food chains and webs, nutrient cycles and populations.",
   "outcomes": [
@@ -673,13 +680,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG19_Ecology_Interactive.html"
  },
  {
   "n": 20,
   "level": "IGCSE",
   "title": "Human influences on ecosystems",
-  "status": "building",
+  "status": "ready",
   "colour": "#57534e",
   "summary": "Food supply, habitat destruction, pollution and conservation.",
   "outcomes": [
@@ -706,13 +714,14 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG20_Human_Influences_Interactive.html"
  },
  {
   "n": 21,
   "level": "IGCSE",
   "title": "Biotechnology and genetic modification",
-  "status": "building",
+  "status": "ready",
   "colour": "#0e7490",
   "summary": "Biotechnology, fermenters and genetic modification.",
   "outcomes": [
@@ -732,7 +741,8 @@ window.SITE = {
   ],
   "videos": [],
   "coursebook": [],
-  "official": []
+  "official": [],
+  "interactive": "../interactives/IG21_Biotechnology_Interactive.html"
  }
 ],
     },
