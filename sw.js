@@ -1,5 +1,5 @@
 /* Biology Masterclass service worker: offline support */
-const V = 'bm-v7';
+const V = 'bm-v8';
 const CORE = [
 "./",
 "index.html",
