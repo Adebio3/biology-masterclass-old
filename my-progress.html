@@ -43,7 +43,7 @@ table.prog{width:100%;border-collapse:collapse;font-size:15px}table.prog th,tabl
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); }, esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var titles = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { titles[c.n] = c.title; });
+  var titles = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { titles[c.n] = c.title; }); ((window.SITE && SITE.courses.igcse.chapters) || []).forEach(function (c) { titles[100 + c.n] = c.title; });
   $('#un').textContent = window.BM_USER || '—'; $('#nm').value = window.BM_NAME && window.BM_NAME !== window.BM_USER ? window.BM_NAME : '';
   $('#nmSave').onclick = function () { var v = $('#nm').value.trim(); if (!v) return; if (parent.BMsetName) parent.BMsetName(v); window.BM_NAME = v; $('#nmMsg').textContent = '✅ Saved'; };
   var drawAv = function () { $('#av').innerHTML = BM.avatar(BM.myName(), 84); };
@@ -59,12 +59,12 @@ table.prog{width:100%;border-collapse:collapse;font-size:15px}table.prog th,tabl
   var q = R.filter(function (r) { return r.k === 'quiz'; }), p = R.filter(function (r) { return r.k === 'practice'; });
   var avg = function (a) { return a.length ? Math.round(a.reduce(function (s, r) { return s + r.sc / r.mx; }, 0) / a.length * 100) : null; };
   $('#stat').innerHTML = '<div><b>' + q.length + '</b>quizzes</div><div><b>' + (avg(q) == null ? '—' : avg(q) + '%') + '</b>quiz average</div><div><b>' + p.length + '</b>topic question sets</div><div><b>' + (avg(p) == null ? '—' : avg(p) + '%') + '</b>topic average</div>';
-  var by = {}; R.forEach(function (r) { (by[r.ch] = by[r.ch] || []).push(r); });
+  var by = {}; R.forEach(function (r) { var k = ((r.x && r.x.co === 'ig') ? 100 : 0) + r.ch; (by[k] = by[k] || []).push(r); });
   var chs = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
   $('#tb').innerHTML = chs.length ? chs.map(function (ch) {
     var a = by[ch], qq = a.filter(function (r) { return r.k === 'quiz'; }), pp = a.filter(function (r) { return r.k === 'practice'; }), best = Math.max.apply(null, a.map(function (r) { return Math.round(r.sc / r.mx * 100); }));
     var fmt = function (x) { return x.length ? x.map(function (r) { return Math.round(r.sc / r.mx * 100) + '%'; }).join(', ') : '—'; };
-    return '<tr><td><b>' + ch + '.</b> ' + esc(titles[ch] || '') + '</td><td>' + fmt(qq) + '</td><td>' + fmt(pp) + '</td><td>' + best + '%<div class="bar"><i style="width:' + best + '%"></i></div></td></tr>';
+    return '<tr><td><b>' + (ch > 100 ? 'IGCSE ' + (ch - 100) : ch) + '.</b> ' + esc(titles[ch] || '') + '</td><td>' + fmt(qq) + '</td><td>' + fmt(pp) + '</td><td>' + best + '%<div class="bar"><i style="width:' + best + '%"></i></div></td></tr>';
   }).join('') : '<tr><td colspan="4">No scores yet. Open a chapter and take the quiz or the topic questions.</td></tr>';
   $('#recent').innerHTML = ALL.length ? ALL.slice(-10).reverse().map(function (r) { return '<div>' + new Date(r.t).toLocaleString() + ': ' + (r.k === 'rush' ? 'Question Rush, ' + r.sc + ' points' : r.k === 'mock' ? 'Mock exam, ' + r.sc + ' / ' + r.mx : 'Chapter ' + r.ch + ' ' + (r.k === 'quiz' ? 'quiz' : 'topic questions') + ', ' + r.sc + ' / ' + r.mx) + '</div>'; }).join('') : 'Nothing yet.';
   $('#send').onclick = function () {

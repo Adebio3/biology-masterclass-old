@@ -4,9 +4,9 @@
   var KC = 'bm.classes', KS = 'bm.results', KL = 'bm.last', KCUR = 'bm.cur';
   var DEFAULT = ['Elif', 'Semanur', 'Mahira', 'Ilham', 'Jada', 'Nyasha', 'Zikurullah'];
   var BASE = [['as', 'AS Level'], ['a2', 'A Level'], ['ig1', 'IGCSE 1'], ['ig2', 'IGCSE 2']];
-  var LS = window.localStorage;
-  var raw = function (k) { try { return Storage.prototype.getItem.call(LS, k); } catch (e) { return null; } };
-  var put = function (k, v) { try { Storage.prototype.setItem.call(LS, k, v); return true; } catch (e) { return false; } };
+  var LS = window.localStorage; var NATIVE = (typeof Storage !== "undefined") && (LS instanceof Storage);
+  var raw = function (k) { try { return (NATIVE ? Storage.prototype.getItem.call(LS, k) : LS.getItem(k)); } catch (e) { return null; } };
+  var put = function (k, v) { try { (NATIVE ? Storage.prototype.setItem.call(LS, k, v) : LS.setItem(k, v)); return true; } catch (e) { return false; } };
   var read = function (k, d) { var v = raw(k); if (v == null) return d; try { return JSON.parse(v); } catch (e) { return d; } };
   var uid = function (p) { return (p || 's') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   var stu = function (n) { return { id: uid(), name: n, photo: '' }; };

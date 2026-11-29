@@ -17,17 +17,17 @@
   if (page === 'chapter') {
     const C = S.courses[document.body.dataset.course], n = +(new URLSearchParams(window.__VQ != null ? window.__VQ : location.search).get('c') || 1), c = C.chapters.find((x) => x.n === n) || C.chapters[0];
     document.title = `Chapter ${c.n} ${c.title} · ${S.brand}`; document.body.style.setProperty('--c', c.colour);
-    $('#crumb').textContent = 'Chapter ' + c.n;
+    $('#crumb').textContent = (document.body.dataset.course === 'igcse' ? 'Topic ' : 'Chapter ') + c.n;
     const vids = (c.videos || []).map((v) => { const id = ytId(v.url); return `<div><div class="vid">${id ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>` : ''}</div><p class="vcap">${esc(v.title)}${id ? '' : ` · <a href="${esc(v.url)}">open</a>`}</p></div>`; }).join('');
     const links = (arr, ic) => arr && arr.length ? `<ul class="list">${arr.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${ic} ${esc(x.title)}</a></li>`).join('')}</ul>` : '';
     const key = 'bm.out.' + document.body.dataset.course + '.' + c.n; let done = {}; try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
     const prev = C.chapters.find((x) => x.n === c.n - 1), next = C.chapters.find((x) => x.n === c.n + 1);
     const R = (href, ic, t, d, opt = {}) => href ? `<a class="res" href="${esc(href)}" ${opt.ext ? 'target="_blank" rel="noopener"' : ''}><span class="ico">${ic}</span><span class="rt"><b>${t}</b><small>${d}</small></span><span class="go">›</span></a>` : `<div class="res off"><span class="ico">${ic}</span><span class="rt"><b>${t}</b><small>Coming soon</small></span></div>`;
-    const nv = (c.videos || []).length, ready = c.status === 'ready';
+    const nv = (c.videos || []).length, IG = document.body.dataset.course === 'igcse', ready = c.status === 'ready' && !IG, TW = IG ? 'Topic' : 'Chapter';
     const nOut = (c.outcomes || []).length;
     $('#main').innerHTML = `
-      <a class="backlink" href="index.html">‹ All chapters</a>
-      <div class="chband"><div class="chband-in"><div class="chnum">${c.n}</div><div><div class="kick">Chapter ${c.n} · ${c.level} · Syllabus ${C.code}</div><h1>${esc(c.title)}</h1><p>${esc(c.summary || '')}</p></div></div>
+      <a class="backlink" href="index.html">‹ All ${IG ? 'topics' : 'chapters'}</a>
+      <div class="chband"><div class="chband-in"><div class="chnum">${c.n}</div><div><div class="kick">${TW} ${c.n} · ${c.level} · Syllabus ${C.code}</div><h1>${esc(c.title)}</h1><p>${esc(c.summary || '')}</p></div></div>
         <nav class="chpn">${prev ? `<a href="chapter.html?c=${prev.n}" aria-label="Previous chapter">‹ ${prev.n}</a>` : ''}${next ? `<a href="chapter.html?c=${next.n}" aria-label="Next chapter">${next.n} ›</a>` : ''}</nav></div>
       <div class="groups">
         <section class="group"><h2><span>1</span> Learn</h2>
@@ -57,7 +57,7 @@
   }
   if (page === 'home') {
     const A = S.courses.alevel; const ready = A.chapters.filter((c) => c.status === 'ready').length;
-    $('#alstat').textContent = `${ready} of ${A.chapters.length} chapters ready`;
+    $('#alstat').textContent = `${ready} of ${A.chapters.length} chapters ready`; const IGc = S.courses.igcse; const igr = IGc.chapters.filter((c) => c.status === 'ready').length; const ige = document.getElementById('igstat'); if (ige) ige.textContent = `${igr} of ${IGc.chapters.length} topics ready`;
   }
   // settings link in every header
   const nav = document.querySelector('nav.crumbs');
@@ -70,7 +70,7 @@
     const st = document.createElement('style');
     st.textContent = MODE === 'teacher'
       ? '.mode-teacher header.top{background:#0f172a;border-bottom:3px solid #fbbf24}.mode-teacher header.top .logo,.mode-teacher header.top .logo span,.mode-teacher nav.crumbs a{color:#f8fafc}.mode-teacher nav.crumbs a[aria-current]{background:#fbbf24;color:#0f172a}.tconsole{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#f8fafc;border-radius:22px;padding:22px;margin:22px 0}.tconsole h2{margin:0 0 4px;color:#fbbf24}.tconsole p{margin:0 0 14px;color:#cbd5e1}.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.ttiles a{display:block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px;color:#f8fafc;text-decoration:none}.ttiles a b{display:block;font-size:16px;margin-bottom:3px}.ttiles a span{font-size:13px;color:#cbd5e1}.ttiles a:hover{background:rgba(251,191,36,.18)}'
-      : '.mode-student header.top{background:light-dark(#f0fdf4,#0c1f14);border-bottom:3px solid #22c55e}.mode-student .course.ig{display:none}';
+      : '.mode-student header.top{background:light-dark(#f0fdf4,#0c1f14);border-bottom:3px solid #22c55e}';
     document.head.appendChild(st);
   }
   if (MODE === 'teacher' && page === 'home') {
