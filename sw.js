@@ -1,5 +1,5 @@
 /* Biology Masterclass service worker: offline support */
-const V = 'bm-v9';
+const V = 'bm-v10';
 const CORE = [
 "./",
 "index.html",
@@ -56,7 +56,13 @@ const CORE = [
 "interactives/IG02_Organisation_Interactive.html",
 "interactives/IG03_Movement_Interactive.html",
 "interactives/IG04_Molecules_Interactive.html",
-"interactives/IG05_Enzymes_Interactive.html"
+"interactives/IG05_Enzymes_Interactive.html",
+"interactives/IG06_Plant_Nutrition_Interactive.html",
+"interactives/IG07_Human_Nutrition_Interactive.html",
+"interactives/IG08_Transport_Plants_Interactive.html",
+"interactives/IG09_Transport_Animals_Interactive.html",
+"interactives/IG10_Diseases_Immunity_Interactive.html",
+"interactives/IG11_Gas_Exchange_Interactive.html"
 ];
 const EXTRA = [
 "interactives/Biodiversity_Conservation_Interactive.html",
