@@ -3,22 +3,22 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const page = document.body.dataset.tool;
-  const C = window.SITE.courses.alevel;
+  const IGC = document.body.dataset.course === 'igcse', C = window.SITE.courses[IGC ? 'igcse' : 'alevel'], OFF = IGC ? 100 : 0, TW = IGC ? 'Topic' : 'Chapter';
   const n = +(new URLSearchParams(window.__VQ != null ? window.__VQ : location.search).get('c') || 1);
   const ch = C.chapters.find((x) => x.n === n) || C.chapters[0];
-  const data = (window.STUDY || {})[ch.n];
+  const data = (window.STUDY || {})[OFF + ch.n];
   document.body.style.setProperty('--c', ch.colour);
   const label = { cards: 'Flashcards', map: 'Mind map', board: 'Board' }[page];
-  document.title = `${label} · Chapter ${ch.n} ${ch.title} · Biology Masterclass`;
-  const cr = $('#crumb'); if (cr) { cr.textContent = 'Chapter ' + ch.n; cr.href = 'chapter.html?c=' + ch.n; }
-  const chooser = () => `<select id="chsel" aria-label="Choose chapter" style="max-width:100%;font:600 15px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${C.chapters.filter((c) => window.STUDY[c.n]).map((c) => `<option value="${c.n}" ${c.n === ch.n ? 'selected' : ''}>Chapter ${c.n}: ${esc(c.title)}</option>`).join('')}</select>`;
-  const head = (sub) => `<a class="backlink" href="chapter.html?c=${ch.n}">‹ Chapter ${ch.n}: ${esc(ch.title)}</a><div class="chhero" style="padding-bottom:10px;padding-top:14px"><div class="num">Chapter ${ch.n} · ${esc(ch.title)}</div><h1>${label}</h1><p>${sub}</p><div class="row noprint" style="margin-top:10px">${chooser()}<a class="btn" href="flashcards.html?c=${ch.n}" ${page === 'cards' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🃏 Flashcards</a><a class="btn" href="mindmap.html?c=${ch.n}" ${page === 'map' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🧠 Mind map</a><a class="btn" href="board.html?c=${ch.n}" ${page === 'board' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>✏️ Board</a></div></div>`;
+  document.title = `${label} · ${TW} ${ch.n} ${ch.title} · Biology Masterclass`;
+  const cr = $('#crumb'); if (cr) { cr.textContent = TW + ' ' + ch.n; cr.href = 'chapter.html?c=' + ch.n; }
+  const chooser = () => `<select id="chsel" aria-label="Choose ${TW.toLowerCase()}" style="max-width:100%;font:600 15px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${C.chapters.filter((c) => window.STUDY[OFF + c.n]).map((c) => `<option value="${c.n}" ${c.n === ch.n ? 'selected' : ''}>${TW} ${c.n}: ${esc(c.title)}</option>`).join('')}</select>`;
+  const head = (sub) => `<a class="backlink" href="chapter.html?c=${ch.n}">‹ ${TW} ${ch.n}: ${esc(ch.title)}</a><div class="chhero" style="padding-bottom:10px;padding-top:14px"><div class="num">${TW} ${ch.n} · ${esc(ch.title)}</div><h1>${label}</h1><p>${sub}</p><div class="row noprint" style="margin-top:10px">${chooser()}<a class="btn" href="flashcards.html?c=${ch.n}" ${page === 'cards' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🃏 Flashcards</a><a class="btn" href="mindmap.html?c=${ch.n}" ${page === 'map' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🧠 Mind map</a><a class="btn" href="board.html?c=${ch.n}" ${page === 'board' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>✏️ Board</a></div></div>`;
   const main = $('#main');
   const bindChooser = () => { const s = $('#chsel'); if (s) s.onchange = () => { if (window.BMgo) BMgo('?c=' + s.value); else location.search = '?c=' + s.value; }; };
 
   /* ---------------- FLASHCARDS ---------------- */
   if (page === 'cards') {
-    const key = 'bm.cards.' + ch.n; let known = {}; try { known = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+    const key = 'bm.cards.' + (OFF + ch.n); let known = {}; try { known = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
     const all = data.cards.map((c, i) => ({ i, t: c[0], d: c[1] }));
     let deck = all.slice(), pos = 0, flipped = false, reverse = false, onlyLearning = false;
     main.innerHTML = head('Tap the card to flip it. Mark each one <b>Got it</b> or <b>Still learning</b>; your progress is saved on this device.') + `
@@ -49,7 +49,7 @@
   /* ---------------- MIND MAP ---------------- */
   if (page === 'map') {
     const B = Object.entries(data.map);
-    main.innerHTML = head('Every branch of the chapter on one page. Use <b>Quiz me</b> to hide the details, then tap a branch to reveal it.') + `
+    main.innerHTML = head('Every branch of the ' + TW.toLowerCase() + ' on one page. Use <b>Quiz me</b> to hide the details, then tap a branch to reveal it.') + `
       <div class="row noprint" style="margin:6px 0 12px"><button class="btn" id="mmQuiz">🙈 Quiz me</button><button class="btn" id="mmShow">👀 Show all</button><button class="btn" id="mmOutline">☰ Outline view</button><button class="btn" onclick="print()">🖨 Print</button></div>
       <div class="mm-wrap" id="mmWrap"></div><div id="mmList" hidden></div>`;
     const hidden = new Set(); let quiz = false;
@@ -78,7 +78,7 @@
       });
       s += branchSvg.join('');
       const tl = wrapT(ch.title, 16);
-      s += `<circle cx="${cx}" cy="${cy}" r="92" fill="${ch.colour}"/><text x="${cx}" y="${cy - 14 - (tl.length - 1) * 11}" font-size="15" text-anchor="middle" fill="#fff" opacity=".85">Chapter ${ch.n}</text>` + tl.map((ln, j) => `<text x="${cx}" y="${cy + 12 + (j - (tl.length - 1) / 2) * 22}" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">${esc(ln)}</text>`).join('') + '</svg>';
+      s += `<circle cx="${cx}" cy="${cy}" r="92" fill="${ch.colour}"/><text x="${cx}" y="${cy - 14 - (tl.length - 1) * 11}" font-size="15" text-anchor="middle" fill="#fff" opacity=".85">${TW} ${ch.n}</text>` + tl.map((ln, j) => `<text x="${cx}" y="${cy + 12 + (j - (tl.length - 1) / 2) * 22}" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">${esc(ln)}</text>`).join('') + '</svg>';
       $('#mmWrap').innerHTML = s;
       document.querySelectorAll('.mm-b').forEach((g) => g.addEventListener('click', () => { const i = +g.dataset.i; hidden.has(i) ? hidden.delete(i) : hidden.add(i); draw(); }));
       $('#mmList').innerHTML = `<div class="tiles">${B.map(([name, pts], i) => `<div class="tile" style="border-top:5px solid ${PAL[i % PAL.length]}"><h3>${esc(name)}</h3><ul style="margin:0;padding-left:18px">${pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>`).join('')}</div>`;
@@ -107,12 +107,12 @@
     let colIdx = 0;
     const cols = () => (st.dark ? COLS_DARK : COLS_LIGHT);
     const drawCols = () => { $('#bdCols').innerHTML = cols().map((c, i) => `<button class="bd-b bd-c ${i === colIdx ? 'on' : ''}" data-col="${i}" style="--sw:${c}" aria-label="Colour ${i + 1}"></button>`).join(''); };
-    const key = 'bm.board.' + ch.n;
+    const key = 'bm.board.' + (OFF + ch.n);
     const fit = () => { const r = wrap.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); };
     const bg = () => { const w = cv.clientWidth, h = cv.clientHeight; ctx.fillStyle = st.dark ? '#14201a' : '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = st.dark ? 'rgba(255,255,255,.08)' : 'rgba(15,23,42,.08)'; ctx.lineWidth = 1;
       if (st.paper === 'grid') { for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); } for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); } }
       if (st.paper === 'lines') { for (let y = 40; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); } }
-      ctx.fillStyle = st.dark ? 'rgba(255,255,255,.35)' : 'rgba(15,23,42,.35)'; ctx.font = '600 13px Lexend, sans-serif'; ctx.fillText(`Chapter ${ch.n} · ${ch.title}`, 12, 20); };
+      ctx.fillStyle = st.dark ? 'rgba(255,255,255,.35)' : 'rgba(15,23,42,.35)'; ctx.font = '600 13px Lexend, sans-serif'; ctx.fillText(`${TW} ${ch.n} · ${ch.title}`, 12, 20); };
     const col = (s) => (st.dark ? COLS_DARK : COLS_LIGHT)[s.ci] || s.c;
     const paint = (s) => {
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -148,7 +148,7 @@
     $('#bdUndo').onclick = () => { if (st.strokes.length) { st.redo.push(st.strokes.pop()); store(); redraw(); } };
     $('#bdRedo').onclick = () => { if (st.redo.length) { st.strokes.push(st.redo.pop()); store(); redraw(); } };
     let armed = 0; $('#bdClear').onclick = () => { if (Date.now() - armed < 2500) { st.strokes = []; st.redo = []; store(); redraw(); $('#bdClear').textContent = '🗑 Clear'; armed = 0; } else { armed = Date.now(); $('#bdClear').textContent = 'Tap again to clear'; setTimeout(() => { $('#bdClear').textContent = '🗑 Clear'; }, 2500); } };
-    $('#bdSave').onclick = () => { const a = document.createElement('a'); a.download = `Chapter${ch.n}_board.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+    $('#bdSave').onclick = () => { const a = document.createElement('a'); a.download = `${TW}${ch.n}_board.png`; a.href = cv.toDataURL('image/png'); a.click(); };
     $('#bdFull').onclick = () => { const el = document.querySelector('.bd-page'); if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); else document.exitFullscreen(); };
     document.addEventListener('fullscreenchange', () => setTimeout(fit, 120));
     document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('#bdUndo').click(); } });

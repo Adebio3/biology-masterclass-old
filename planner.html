@@ -25,8 +25,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
 <section class="hero" style="padding-bottom:0"><h1>🗓️ Revision planner</h1><p>Set your exam date and tick the chapters you have already finished. The planner shares the rest out across the weeks you have left and keeps the last two weeks for mock exams and revision.</p></section>
 <section class="st-card" id="count"></section>
-<section class="st-card"><h2>My exam</h2><div class="row" style="align-items:center"><label>Exam <select id="exam" style="font-size:15px;padding:6px;border-radius:8px"><option value="AS">AS Level (Chapters 1–11)</option><option value="A2">A Level (Chapters 12–19)</option><option value="ALL">Full A Level (Chapters 1–19)</option></select></label><label>Date of my first paper <input type="date" id="date" style="font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line)"></label></div>
-<h2 style="font-size:17px;margin-top:14px">Chapters I have finished</h2><div class="chgrid" id="chgrid"></div><div class="row"><button class="btn pri" id="make">Make my plan</button></div><p id="err" style="color:#b91c1c;font-weight:600"></p></section>
+<section class="st-card"><h2>My exam</h2><div class="row" style="align-items:center"><label>Exam <select id="exam" style="font-size:15px;padding:6px;border-radius:8px"><option value="AS">AS Level (Chapters 1–11)</option><option value="A2">A Level (Chapters 12–19)</option><option value="ALL">Full A Level (Chapters 1–19)</option><option value="IG">IGCSE Biology 0610 (Topics 1–21)</option></select></label><label>Date of my first paper <input type="date" id="date" style="font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line)"></label></div>
+<h2 style="font-size:17px;margin-top:14px">Chapters or topics I have finished</h2><div class="chgrid" id="chgrid"></div><div class="row"><button class="btn pri" id="make">Make my plan</button></div><p id="err" style="color:#b91c1c;font-weight:600"></p></section>
 <section id="plan"></section>
 </main>
 <footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
@@ -35,15 +35,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; }); ((window.SITE && SITE.courses.igcse.chapters) || []).forEach(function (c) { CH[100 + c.n] = c.title; }); window.CHN = function (c) { return c > 100 ? c - 100 : c; }; window.CHW = function (c) { return (c > 100 ? 'Topic ' : 'Chapter ') + (c > 100 ? c - 100 : c); };
 </script>
 <script>
 (function () {
   var P = BM.mine('plan', null) || { exam: 'AS', date: '', done: [], ticks: {} };
   var ymd = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-  var RANGE = { AS: [1, 11], A2: [12, 19], ALL: [1, 19] };
+  var RANGE = { AS: [1, 11], A2: [12, 19], ALL: [1, 19], IG: [101, 121] };
   function chapters() { var r = RANGE[P.exam], a = []; for (var c = r[0]; c <= r[1]; c++) a.push(c); return a; }
-  function grid() { $('#chgrid').innerHTML = chapters().map(function (c) { return '<label><input type="checkbox" value="' + c + '"' + (P.done.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + c + '.</b> ' + esc(CH[c] || '') + '</span></label>'; }).join(''); }
+  function grid() { $('#chgrid').innerHTML = chapters().map(function (c) { return '<label><input type="checkbox" value="' + c + '"' + (P.done.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + CHN(c) + '.</b> ' + esc(CH[c] || '') + '</span></label>'; }).join(''); }
   $('#exam').value = P.exam; $('#date').value = P.date;
   $('#exam').onchange = function () { P.exam = this.value; grid(); };
   $('#chgrid').onchange = function () { P.done = $$('#chgrid input:checked').map(function (i) { return +i.value; }); };
@@ -58,7 +58,7 @@ var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(funct
     var per = Math.ceil(left.length / study) || 0, start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (start.getDay() + 6) % 7);
     for (var w = 0; w < Math.max(W, 1); w++) {
       var mon = new Date(start); mon.setDate(start.getDate() + w * 7), tasks = [];
-      if (w < study) { left.slice(w * per, w * per + per).forEach(function (c) { tasks.push(['l' + c, 'Chapter ' + c + ': work through the interactive lesson and simulations']); tasks.push(['f' + c, 'Chapter ' + c + ': smart flashcards']); tasks.push(['t' + c, 'Chapter ' + c + ': topic questions and the chapter quiz']); });
+      if (w < study) { left.slice(w * per, w * per + per).forEach(function (c) { tasks.push(['l' + c, CHW(c) + ': work through the interactive lesson and simulations']); tasks.push(['f' + c, CHW(c) + ': smart flashcards']); tasks.push(['t' + c, CHW(c) + ': topic questions and the chapter quiz']); });
         if (!tasks.length) tasks.push(['r' + w, 'Revise finished chapters with smart flashcards and My mistakes']);
         tasks.push(['q' + w, 'Question Rush: beat your best score this week']); }
       else { tasks.push(['m1' + w, P.exam === 'A2' ? 'Mock exam: Paper 4 (full, timed)' : 'Mock exam: Paper 1 (full, timed)']); tasks.push(['m2' + w, P.exam === 'A2' ? 'Mock exam: Paper 4 (half, timed)' : 'Mock exam: Paper 2 (full, timed)']); tasks.push(['mm' + w, 'Fix everything in My mistakes']); tasks.push(['cw' + w, 'Command-word trainer: one full round']); }

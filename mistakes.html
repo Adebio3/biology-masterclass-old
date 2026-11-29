@@ -22,7 +22,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
 <main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
 <section class="hero" style="padding-bottom:0"><h1>🔁 My mistakes</h1><p>Questions you got wrong in mock exams and Question Rush are saved here. Answer one correctly and it leaves the list.</p></section>
-<section class="st-card"><div class="stat" id="stat"></div><div class="row"><label>Chapter <select id="chf" style="font-size:15px;padding:6px;border-radius:8px"></select></label><button class="btn pri" id="go">Start practising</button><button class="btn" id="clr">Clear the list</button></div></section>
+<section class="st-card"><div class="stat" id="stat"></div><div class="row"><label>Show <select id="chf" style="font-size:15px;padding:6px;border-radius:8px"></select></label><button class="btn pri" id="go">Start practising</button><button class="btn" id="clr">Clear the list</button></div></section>
 <section class="st-card" id="box" hidden></section>
 <section class="st-card" id="list"></section>
 </main>
@@ -32,7 +32,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; }); ((window.SITE && SITE.courses.igcse.chapters) || []).forEach(function (c) { CH[100 + c.n] = c.title; }); window.CHN = function (c) { return c > 100 ? c - 100 : c; }; window.CHW = function (c) { return (c > 100 ? 'Topic ' : 'Chapter ') + (c > 100 ? c - 100 : c); };
 </script>
 <script>
 (function () {
@@ -41,8 +41,8 @@ var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(funct
   function draw() {
     var a = all(), by = {}; a.forEach(function (m) { by[m.ch] = (by[m.ch] || 0) + 1; });
     $('#stat').innerHTML = '<div><b>' + a.length + '</b>to fix</div><div><b>' + (BM.mine('counts', {}).fixed || 0) + '</b>fixed so far</div>';
-    $('#chf').innerHTML = '<option value="0">All chapters</option>' + Object.keys(by).map(Number).sort(function (x, y) { return x - y; }).map(function (c) { return '<option value="' + c + '">' + c + '. ' + esc(CH[c] || '') + ' (' + by[c] + ')</option>'; }).join('');
-    $('#list').innerHTML = '<h2>Saved questions</h2>' + (a.length ? a.slice().reverse().slice(0, 50).map(function (m) { return '<p style="border-top:1px solid var(--line);padding-top:8px"><small class="note">Chapter ' + m.ch + '</small><br>' + m.q + '</p>'; }).join('') : '<p class="note">Nothing here. Great work! Do a mock exam or Question Rush to find areas to improve.</p>');
+    $('#chf').innerHTML = '<option value="0">All chapters and topics</option>' + Object.keys(by).map(Number).sort(function (x, y) { return x - y; }).map(function (c) { return '<option value="' + c + '">' + CHW(c) + ': ' + esc(CH[c] || '') + ' (' + by[c] + ')</option>'; }).join('');
+    $('#list').innerHTML = '<h2>Saved questions</h2>' + (a.length ? a.slice().reverse().slice(0, 50).map(function (m) { return '<p style="border-top:1px solid var(--line);padding-top:8px"><small class="note">' + CHW(m.ch) + '</small><br>' + m.q + '</p>'; }).join('') : '<p class="note">Nothing here. Great work! Do a mock exam or Question Rush to find areas to improve.</p>');
     $('#go').disabled = !a.length;
   }
   $('#go').onclick = function () { var c = +$('#chf').value; run = shuffle(all().filter(function (m) { return !c || m.ch === c; })); run.i = 0; run.right = 0; ask(); };
@@ -51,7 +51,7 @@ var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(funct
     var box = $('#box'); box.hidden = false;
     if (run.i >= run.length) { box.innerHTML = '<h2>Done!</h2><p>You fixed <b>' + run.right + '</b> of ' + run.length + ' questions.</p><button class="btn pri" id="again">Practise again</button>'; $('#again').onclick = function () { box.hidden = true; draw(); }; draw(); return; }
     var m = run[run.i], idx = shuffle([0, 1, 2, 3]);
-    box.innerHTML = '<p class="note">Question ' + (run.i + 1) + ' of ' + run.length + ' · Chapter ' + m.ch + '</p><p style="font-size:18px">' + m.q + '</p><div class="qopts">' + idx.map(function (i, j) { return '<button data-i="' + i + '"><b>' + L[j] + '</b>&nbsp; ' + m.o[i] + '</button>'; }).join('') + '</div><div id="fb"></div>';
+    box.innerHTML = '<p class="note">Question ' + (run.i + 1) + ' of ' + run.length + ' · ' + CHW(m.ch) + '</p><p style="font-size:18px">' + m.q + '</p><div class="qopts">' + idx.map(function (i, j) { return '<button data-i="' + i + '"><b>' + L[j] + '</b>&nbsp; ' + m.o[i] + '</button>'; }).join('') + '</div><div id="fb"></div>';
     $$('.qopts button', box).forEach(function (b) { b.onclick = function () {
       if (box.dataset.lock) return; box.dataset.lock = 1; var ok = +b.dataset.i === m.a;
       b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $$('.qopts button', box).forEach(function (x) { if (+x.dataset.i === m.a) x.classList.add('right'); });

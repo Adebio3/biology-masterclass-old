@@ -88,7 +88,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG01_Classification_Interactive.html"
+  "interactive": "../interactives/IG01_Classification_Interactive.html",
+  "practice": "practice/topic-01.html"
  },
  {
   "n": 2,
@@ -112,7 +113,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG02_Organisation_Interactive.html"
+  "interactive": "../interactives/IG02_Organisation_Interactive.html",
+  "practice": "practice/topic-02.html"
  },
  {
   "n": 3,
@@ -143,7 +145,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG03_Movement_Interactive.html"
+  "interactive": "../interactives/IG03_Movement_Interactive.html",
+  "practice": "practice/topic-03.html"
  },
  {
   "n": 4,
@@ -161,7 +164,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG04_Molecules_Interactive.html"
+  "interactive": "../interactives/IG04_Molecules_Interactive.html",
+  "practice": "practice/topic-04.html"
  },
  {
   "n": 5,
@@ -184,7 +188,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG05_Enzymes_Interactive.html"
+  "interactive": "../interactives/IG05_Enzymes_Interactive.html",
+  "practice": "practice/topic-05.html"
  },
  {
   "n": 6,
@@ -212,7 +217,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG06_Plant_Nutrition_Interactive.html"
+  "interactive": "../interactives/IG06_Plant_Nutrition_Interactive.html",
+  "practice": "practice/topic-06.html"
  },
  {
   "n": 7,
@@ -251,7 +257,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG07_Human_Nutrition_Interactive.html"
+  "interactive": "../interactives/IG07_Human_Nutrition_Interactive.html",
+  "practice": "practice/topic-07.html"
  },
  {
   "n": 8,
@@ -282,7 +289,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG08_Transport_Plants_Interactive.html"
+  "interactive": "../interactives/IG08_Transport_Plants_Interactive.html",
+  "practice": "practice/topic-08.html"
  },
  {
   "n": 9,
@@ -324,7 +332,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG09_Transport_Animals_Interactive.html"
+  "interactive": "../interactives/IG09_Transport_Animals_Interactive.html",
+  "practice": "practice/topic-09.html"
  },
  {
   "n": 10,
@@ -355,7 +364,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG10_Diseases_Immunity_Interactive.html"
+  "interactive": "../interactives/IG10_Diseases_Immunity_Interactive.html",
+  "practice": "practice/topic-10.html"
  },
  {
   "n": 11,
@@ -380,7 +390,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG11_Gas_Exchange_Interactive.html"
+  "interactive": "../interactives/IG11_Gas_Exchange_Interactive.html",
+  "practice": "practice/topic-11.html"
  },
  {
   "n": 12,
@@ -406,7 +417,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG12_Respiration_Interactive.html"
+  "interactive": "../interactives/IG12_Respiration_Interactive.html",
+  "practice": "practice/topic-12.html"
  },
  {
   "n": 13,
@@ -429,7 +441,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG13_Excretion_Interactive.html"
+  "interactive": "../interactives/IG13_Excretion_Interactive.html",
+  "practice": "practice/topic-13.html"
  },
  {
   "n": 14,
@@ -481,7 +494,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG14_Coordination_Interactive.html"
+  "interactive": "../interactives/IG14_Coordination_Interactive.html",
+  "practice": "practice/topic-14.html"
  },
  {
   "n": 15,
@@ -500,7 +514,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG15_Drugs_Interactive.html"
+  "interactive": "../interactives/IG15_Drugs_Interactive.html",
+  "practice": "practice/topic-15.html"
  },
  {
   "n": 16,
@@ -552,7 +567,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG16_Reproduction_Interactive.html"
+  "interactive": "../interactives/IG16_Reproduction_Interactive.html",
+  "practice": "practice/topic-16.html"
  },
  {
   "n": 17,
@@ -603,7 +619,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG17_Inheritance_Interactive.html"
+  "interactive": "../interactives/IG17_Inheritance_Interactive.html",
+  "practice": "practice/topic-17.html"
  },
  {
   "n": 18,
@@ -636,7 +653,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG18_Variation_Selection_Interactive.html"
+  "interactive": "../interactives/IG18_Variation_Selection_Interactive.html",
+  "practice": "practice/topic-18.html"
  },
  {
   "n": 19,
@@ -681,7 +699,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG19_Ecology_Interactive.html"
+  "interactive": "../interactives/IG19_Ecology_Interactive.html",
+  "practice": "practice/topic-19.html"
  },
  {
   "n": 20,
@@ -715,7 +734,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG20_Human_Influences_Interactive.html"
+  "interactive": "../interactives/IG20_Human_Influences_Interactive.html",
+  "practice": "practice/topic-20.html"
  },
  {
   "n": 21,
@@ -742,7 +762,8 @@ window.SITE = {
   "videos": [],
   "coursebook": [],
   "official": [],
-  "interactive": "../interactives/IG21_Biotechnology_Interactive.html"
+  "interactive": "../interactives/IG21_Biotechnology_Interactive.html",
+  "practice": "practice/topic-21.html"
  }
 ],
     },

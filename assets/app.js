@@ -16,14 +16,14 @@
   }
   if (page === 'chapter') {
     const C = S.courses[document.body.dataset.course], n = +(new URLSearchParams(window.__VQ != null ? window.__VQ : location.search).get('c') || 1), c = C.chapters.find((x) => x.n === n) || C.chapters[0];
-    document.title = `Chapter ${c.n} ${c.title} · ${S.brand}`; document.body.style.setProperty('--c', c.colour);
+    document.title = `${document.body.dataset.course === "igcse" ? "Topic" : "Chapter"} ${c.n} ${c.title} · ${S.brand}`; document.body.style.setProperty('--c', c.colour);
     $('#crumb').textContent = (document.body.dataset.course === 'igcse' ? 'Topic ' : 'Chapter ') + c.n;
     const vids = (c.videos || []).map((v) => { const id = ytId(v.url); return `<div><div class="vid">${id ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>` : ''}</div><p class="vcap">${esc(v.title)}${id ? '' : ` · <a href="${esc(v.url)}">open</a>`}</p></div>`; }).join('');
     const links = (arr, ic) => arr && arr.length ? `<ul class="list">${arr.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${ic} ${esc(x.title)}</a></li>`).join('')}</ul>` : '';
     const key = 'bm.out.' + document.body.dataset.course + '.' + c.n; let done = {}; try { done = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
     const prev = C.chapters.find((x) => x.n === c.n - 1), next = C.chapters.find((x) => x.n === c.n + 1);
     const R = (href, ic, t, d, opt = {}) => href ? `<a class="res" href="${esc(href)}" ${opt.ext ? 'target="_blank" rel="noopener"' : ''}><span class="ico">${ic}</span><span class="rt"><b>${t}</b><small>${d}</small></span><span class="go">›</span></a>` : `<div class="res off"><span class="ico">${ic}</span><span class="rt"><b>${t}</b><small>Coming soon</small></span></div>`;
-    const nv = (c.videos || []).length, IG = document.body.dataset.course === 'igcse', ready = c.status === 'ready' && !IG, TW = IG ? 'Topic' : 'Chapter';
+    const nv = (c.videos || []).length, IG = document.body.dataset.course === 'igcse', ready = c.status === 'ready', TW = IG ? 'Topic' : 'Chapter';
     const nOut = (c.outcomes || []).length;
     $('#main').innerHTML = `
       <a class="backlink" href="index.html">‹ All ${IG ? 'topics' : 'chapters'}</a>
@@ -37,12 +37,12 @@
         </section>
         <section class="group"><h2><span>2</span> Revise</h2>
           ${R(ready ? `flashcards.html?c=${c.n}` : '', '🃏', 'Flashcards', 'Key terms: flip, shuffle, track progress')}
-          ${R(ready ? `mindmap.html?c=${c.n}` : '', '🧠', 'Mind map', 'The whole chapter on one page')}
+          ${R(ready ? `mindmap.html?c=${c.n}` : '', '🧠', 'Mind map', IG ? 'The whole topic on one page' : 'The whole chapter on one page')}
           ${R(ready ? `board.html?c=${c.n}` : '', '✏️', 'Board', 'Write and draw: white or black board')}
           ${R(nOut ? '#checklist' : '', '✅', 'Syllabus checklist', nOut + ' learning outcomes to tick off')}
         </section>
         <section class="group"><h2><span>3</span> Practise</h2>
-          ${R(c.practice, '📝', 'Topic questions', c.n >= 12 ? 'Multiple choice and Paper 4 style, with mark schemes' : 'Paper 1 and Paper 2 style, with mark schemes')}
+          ${R(c.practice, '📝', 'Topic questions', IG ? 'Paper 1–4 and Paper 6 style, with mark schemes' : c.n >= 12 ? 'Multiple choice and Paper 4 style, with mark schemes' : 'Paper 1 and Paper 2 style, with mark schemes')}
           ${R('#papers', '📄', 'Past papers', 'Official Cambridge papers for this topic')}
         </section>
       </div>
@@ -81,10 +81,10 @@
       <a href="./settings.html#importp"><b>📥 Import student progress</b><span>Open the files students send you</span></a>
       <a href="./settings.html#progress"><b>📊 Class progress</b><span>Scores by student and chapter</span></a>
       <a href="./leaderboard.html"><b>🏆 Leaderboard</b><span>Who is leading this week</span></a>
-      <a href="./mock.html"><b>📝 Mock exams</b><span>Papers 1, 2 and 4, timed</span></a>
+      <a href="./mock.html"><b>📝 Mock exams</b><span>9700 Papers 1, 2, 4 · 0610 Papers 1–4, 6</span></a>
       <a href="./rush.html"><b>⚡ Question Rush</b><span>90-second speed round</span></a>
       <a href="./tools.html"><b>🧰 Study tools</b><span>Mistakes, flashcards, planner, command words</span></a>
-      <a href="./as-a-level/index.html"><b>📚 Chapters 1–19</b><span>Lessons, simulations, games, quizzes</span></a></div></section>`);
+      <a href="./as-a-level/index.html"><b>📚 Chapters 1–19</b><span>Lessons, simulations, games, quizzes</span></a><a href="./igcse/index.html"><b>📗 IGCSE Topics 1–21</b><span>Lessons, simulations, games, quizzes</span></a></div></section>`);
   }
   if (MODE === 'student' && page === 'home') {
     const mine = window.BM ? BM.myResults() : [], g = mine.filter((x) => x.k === 'quiz' || x.k === 'practice'), avg = g.length ? Math.round(g.reduce((a, x) => a + x.sc / x.mx, 0) / g.length * 100) : null;
@@ -96,7 +96,7 @@
   if (page === 'home' && MODE !== 'student') {
     const cs0 = document.querySelector('.courses');
     if (cs0) cs0.insertAdjacentHTML('afterend', `<section class="sec"><h2>Exam practice</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
-      <a href="./mock.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#111827,#374151);color:#fff;text-decoration:none"><b style="font-size:18px">📝 Mock exams</b><br><span style="opacity:.85">Paper 1, 2 and 4 format and timing. Choose your chapters.</span></a>
+      <a href="./mock.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#111827,#374151);color:#fff;text-decoration:none"><b style="font-size:18px">📝 Mock exams</b><br><span style="opacity:.85">9700 and IGCSE 0610 paper formats and timing. Choose your chapters or topics.</span></a>
       <a href="./rush.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;text-decoration:none"><b style="font-size:18px">⚡ Question Rush</b><br><span style="opacity:.85">90 seconds, streak bonuses, weekly bests.</span></a>
       <a href="./leaderboard.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;text-decoration:none"><b style="font-size:18px">🏆 Leaderboard</b><br><span style="opacity:.9">Who is leading this week?</span></a>
       <a href="./tools.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#065f46,#10b981);color:#fff;text-decoration:none"><b style="font-size:18px">🧰 Study tools</b><br><span style="opacity:.9">Mistakes, smart flashcards, planner, command words.</span></a></div></section>`);

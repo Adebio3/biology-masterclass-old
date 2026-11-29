@@ -58,29 +58,35 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
 <header class="top" id="hdr"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
 <nav class="crumbs"><a href="./index.html">Home</a><a href="./as-a-level/index.html">AS &amp; A Level 9700</a><a href="./rush.html">⚡ Question Rush</a><a href="./leaderboard.html">🏆 Leaderboard</a></nav></div></header>
 <main class="wrap" id="setup"><a class="backlink" href="./index.html">‹ Home</a>
-<section class="hero" style="padding-bottom:0"><h1>📝 Mock exams</h1><p>Practise under exam conditions, in the same format, length and timing as Cambridge International AS &amp; A Level Biology 9700 (exams 2025–2027). Choose only the chapters you have studied.</p></section>
+<section class="hero" style="padding-bottom:0"><h1>📝 Mock exams</h1><p>Practise under exam conditions, in the same format, length and timing as Cambridge International AS &amp; A Level Biology 9700 (exams 2025–2027) or Cambridge IGCSE Biology 0610 (exams 2026–2028). Choose only the chapters or topics you have studied.</p></section>
 <div id="resume"></div>
 <section class="st-card" id="who"></section>
-<section class="st-card"><h2>1. Choose a paper</h2><div class="papers" id="papers"></div></section>
-<section class="st-card"><h2>2. Choose chapters</h2><p class="note" id="chNote"></p><div class="row" style="align-items:center"><button class="btn mini" id="chAll">Select all</button><button class="btn mini" id="chNone">Clear</button><label>Chapters <select id="chFrom"></select> to <select id="chTo"></select></label><button class="btn mini" id="chRange">Select range</button></div><div class="chgrid" id="chgrid"></div></section>
+<section class="st-card"><h2>1. Choose your course and paper</h2><div class="opts" id="course" style="margin-bottom:12px"></div><div class="papers" id="papers"></div></section>
+<section class="st-card"><h2 id="h2ch">2. Choose chapters</h2><p class="note" id="chNote"></p><div class="row" style="align-items:center"><button class="btn mini" id="chAll">Select all</button><button class="btn mini" id="chNone">Clear</button><label><span id="chLab">Chapters</span> <select id="chFrom"></select> to <select id="chTo"></select></label><button class="btn mini" id="chRange">Select range</button></div><div class="chgrid" id="chgrid"></div></section>
 <section class="st-card"><h2>3. Length and timing</h2><p><b>Length</b></p><div class="opts" id="len"></div><p style="margin-top:12px"><b>Timing</b></p><div class="opts" id="tim"></div><p class="note" id="sum" style="margin-top:12px"></p>
 <div class="row"><button class="btn pri" id="go" style="font-size:17px">Start mock exam</button></div><p id="err" style="color:#b91c1c;font-weight:600"></p></section>
-<section class="st-card"><h2>About these mock papers</h2><p class="note">The format, number of marks and time allowed follow the Cambridge 9700 syllabus for 2025–2027. Paper 1: 40 four-option multiple-choice questions, 1 hour 15 minutes. Paper 2: AS structured questions, 60 marks, 1 hour 15 minutes. Paper 4: A Level structured questions, 100 marks, 2 hours. The questions are original questions written for this course to match the syllabus; they are not Cambridge past-paper questions. Multiple-choice papers are marked automatically. For structured papers you mark your own answers against the mark scheme, as examiners do. Percentages are not official grades.</p></section>
+<section class="st-card"><h2>About these mock papers</h2><p class="note">The format, number of marks and time allowed follow the Cambridge 9700 syllabus for 2025–2027. Paper 1: 40 four-option multiple-choice questions, 1 hour 15 minutes. Paper 2: AS structured questions, 60 marks, 1 hour 15 minutes. Paper 4: A Level structured questions, 100 marks, 2 hours. The questions are original questions written for this course to match the syllabus; they are not Cambridge past-paper questions. Multiple-choice papers are marked automatically. For structured papers you mark your own answers against the mark scheme, as examiners do. Percentages are not official grades.</p><p class="note">IGCSE 0610 (2026–2028): Paper 1 Multiple Choice (Core) and Paper 2 Multiple Choice (Extended): 40 questions, 45 minutes. Paper 3 Theory (Core) and Paper 4 Theory (Extended): 80 marks, 1 hour 15 minutes. Paper 6 Alternative to Practical: 40 marks, 1 hour. Core papers use Core content only; Extended papers include the Supplement.</p></section>
 </main>
 <div id="exam"></div>
 <footer id="ftr"><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
-<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/bank.js"></script><script src="./assets/app.js"></script>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/bank.js"></script><script src="./assets/ig-bank.js"></script><script src="./assets/app.js"></script>
 <script>
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-  var B = window.BM_BANK || { mcq: [], sq: [] }, CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+  var B = window.BM_BANK || { mcq: [], sq: [] }, CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; }); ((window.SITE && SITE.courses.igcse.chapters) || []).forEach(function (c) { CH[100 + c.n] = c.title; });
+  var IGK = function (k) { return k.charAt(0) === 'I'; }, NUM = function (c) { return c > 100 ? c - 100 : c; }, TW = function (c, pl) { return (c > 100 ? 'topic' : 'chapter') + (pl ? 's' : ''); }, CAP = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
   var STUDENT = window.BM_MODE === 'student', KEY = 'bm.mock.cur.' + (window.BM_USER || 'site');
   var PAPERS = {
     P1: { code: '9700/1', name: 'Paper 1 Multiple Choice', lvl: 'AS Level', type: 'mcq', chs: [1, 11], full: 40, mins: 75, desc: ['40 multiple-choice questions', '40 marks', '1 hour 15 minutes', 'AS chapters 1–11'] },
     P2: { code: '9700/2', name: 'Paper 2 AS Level Structured Questions', lvl: 'AS Level', type: 'sq', chs: [1, 11], full: 60, mins: 75, desc: ['Structured questions', '60 marks', '1 hour 15 minutes', 'AS chapters 1–11'] },
     P4: { code: '9700/4', name: 'Paper 4 A Level Structured Questions', lvl: 'A Level', type: 'sq', chs: [12, 19], full: 100, mins: 120, desc: ['Structured questions', '100 marks', '2 hours', 'A Level chapters 12–19'] },
+    I1: { code: '0610/1', name: 'Paper 1 Multiple Choice (Core)', lvl: 'IGCSE Core', type: 'mcq', chs: [101, 121], full: 40, mins: 45, f: function (q) { return !q[6]; }, desc: ['40 multiple-choice questions', '40 marks', '45 minutes', 'Core content, topics 1–21'] },
+    I2: { code: '0610/2', name: 'Paper 2 Multiple Choice (Extended)', lvl: 'IGCSE Extended', type: 'mcq', chs: [101, 121], full: 40, mins: 45, desc: ['40 multiple-choice questions', '40 marks', '45 minutes', 'Core and Supplement, topics 1–21'] },
+    I3: { code: '0610/3', name: 'Paper 3 Theory (Core)', lvl: 'IGCSE Core', type: 'sq', chs: [101, 121], full: 80, mins: 75, f: function (q) { return q[4] === 'c'; }, desc: ['Short-answer and structured questions', '80 marks', '1 hour 15 minutes', 'Core content, topics 1–21'] },
+    I4: { code: '0610/4', name: 'Paper 4 Theory (Extended)', lvl: 'IGCSE Extended', type: 'sq', chs: [101, 121], full: 80, mins: 75, f: function (q) { return q[4] === 'c' || q[4] === 'e'; }, desc: ['Short-answer and structured questions', '80 marks', '1 hour 15 minutes', 'Core and Supplement, topics 1–21'] },
+    I6: { code: '0610/6', name: 'Paper 6 Alternative to Practical', lvl: 'IGCSE Core and Extended', type: 'sq', chs: [101, 121], full: 40, mins: 60, f: function (q) { return q[4] === 'p'; }, desc: ['Practical-skills questions', '40 marks', '1 hour', 'Topics with practical work'] },
   };
   var cfg = { p: 'P1', len: 'full', tim: 'timed', chs: [] };
   var prefs = {}; try { prefs = JSON.parse(localStorage.getItem('bm.mock.prefs') || '{}'); } catch (e) {} if (prefs.p) cfg = prefs;
@@ -93,21 +99,26 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
     cs.onchange = function () { BM.setCur(cs.value); var last = BM.last(); who.innerHTML = '<option value="">Not recorded</option>' + BM.roster().map(function (s) { return '<option' + (s.name === last ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join(''); };
     who.onchange = function () { BM.last(who.value); };
   }
-  function avail(ch, type) { return type === 'mcq' ? B.mcq.filter(function (q) { return q[0] === ch; }).length : B.sq.filter(function (q) { return q[0] === ch; }).length; }
+  function okq(q, P) { return !P.f || P.f(q); }
+  function avail(ch, type, P) { return type === 'mcq' ? B.mcq.filter(function (q) { return q[0] === ch && okq(q, P); }).length : B.sq.filter(function (q) { return q[0] === ch && okq(q, P); }).length; }
   function renderSetup() {
-    var P = PAPERS[cfg.p];
-    $('#papers').innerHTML = Object.keys(PAPERS).map(function (k) { var p = PAPERS[k]; return '<button class="paper" data-p="' + k + '" aria-pressed="' + (k === cfg.p) + '"><span class="pcode">' + p.code + ' · ' + p.lvl + '</span><b>' + p.name + '</b><ul class="pf"><li>📝 ' + p.desc[0] + ', ' + p.desc[1] + '</li><li>⏱ ' + p.desc[2] + '</li><li>📚 ' + p.desc[3] + '</li></ul>' + (k === cfg.p ? '<span class="psel">✓ Selected</span>' : '') + '</button>'; }).join('');
+    var P = PAPERS[cfg.p], ig = IGK(cfg.p);
+    $('#course').innerHTML = [['al', 'AS & A Level 9700'], ['ig', 'IGCSE 0610']].map(function (o) { return '<button data-co="' + o[0] + '" aria-pressed="' + ((o[0] === 'ig') === ig) + '">' + o[1] + '</button>'; }).join('');
+    $('#h2ch').textContent = '2. Choose ' + (ig ? 'topics' : 'chapters');
+    $('#papers').innerHTML = Object.keys(PAPERS).filter(function (k) { return IGK(k) === ig; }).map(function (k) { var p = PAPERS[k]; return '<button class="paper" data-p="' + k + '" aria-pressed="' + (k === cfg.p) + '"><span class="pcode">' + p.code + ' · ' + p.lvl + '</span><b>' + p.name + '</b><ul class="pf"><li>📝 ' + p.desc[0] + ', ' + p.desc[1] + '</li><li>⏱ ' + p.desc[2] + '</li><li>📚 ' + p.desc[3] + '</li></ul>' + (k === cfg.p ? '<span class="psel">✓ Selected</span>' : '') + '</button>'; }).join('');
     var list = []; for (var c = P.chs[0]; c <= P.chs[1]; c++) list.push(c);
     cfg.chs = cfg.chs.filter(function (c) { return c >= P.chs[0] && c <= P.chs[1]; }); if (!cfg.chs.length) cfg.chs = list.slice();
-    $('#chgrid').innerHTML = list.map(function (c) { var on = cfg.chs.indexOf(c) >= 0; return '<label class="' + (on ? '' : 'off') + '"><input type="checkbox" value="' + c + '"' + (on ? ' checked' : '') + '><span><b>' + c + '.</b> ' + esc(CH[c] || '') + '<small class="qn2">' + avail(c, P.type) + ' questions</small></span></label>'; }).join('');
-    var opt = list.map(function (c) { return '<option>' + c + '</option>'; }).join(''); $('#chFrom').innerHTML = opt; $('#chTo').innerHTML = opt; $('#chTo').value = P.chs[1];
-    $('#chNote').textContent = P.type === 'mcq' ? 'Questions are shared out evenly between the chapters you choose, and appear in syllabus order, as in the real paper.' : 'Questions are chosen from the chapters you pick until the paper reaches its total marks.';
+    $('#chgrid').innerHTML = list.map(function (c) { var on = cfg.chs.indexOf(c) >= 0; return '<label class="' + (on ? '' : 'off') + '"><input type="checkbox" value="' + c + '"' + (on ? ' checked' : '') + '><span><b>' + NUM(c) + '.</b> ' + esc(CH[c] || '') + '<small class="qn2">' + avail(c, P.type, P) + ' questions</small></span></label>'; }).join('');
+    var opt = list.map(function (c) { return '<option value="' + c + '">' + NUM(c) + '</option>'; }).join(''); $('#chFrom').innerHTML = opt; $('#chTo').innerHTML = opt; $('#chTo').value = P.chs[1];
+    $('#chLab').textContent = ig ? 'Topics' : 'Chapters';
+    $('#chNote').textContent = P.type === 'mcq' ? 'Questions are shared out evenly between the ' + (ig ? 'topics' : 'chapters') + ' you choose, and appear in syllabus order, as in the real paper.' : 'Questions are chosen from the ' + (ig ? 'topics' : 'chapters') + ' you pick until the paper reaches its total marks.';
     var half = P.type === 'mcq' ? P.full / 2 + ' questions' : P.full / 2 + ' marks';
     $('#len').innerHTML = [['full', 'Full paper (' + (P.type === 'mcq' ? P.full + ' questions' : P.full + ' marks') + ', ' + fmtMin(P.mins) + ')'], ['half', 'Half paper (' + half + ', ' + fmtMin(Math.round(P.mins / 2)) + ')']].map(function (o) { return '<button data-v="' + o[0] + '" aria-pressed="' + (cfg.len === o[0]) + '">' + o[1] + '</button>'; }).join('');
     $('#tim').innerHTML = [['timed', '⏱ Exam conditions (timed; submits when time is up)'], ['free', 'Untimed practice']].map(function (o) { return '<button data-v="' + o[0] + '" aria-pressed="' + (cfg.tim === o[0]) + '">' + o[1] + '</button>'; }).join('');
-    $('#sum').textContent = P.code + ' ' + P.name + ' · ' + cfg.chs.length + ' chapter' + (cfg.chs.length === 1 ? '' : 's') + ' · ' + (cfg.len === 'full' ? 'full paper' : 'half paper') + ' · ' + (cfg.tim === 'timed' ? 'timed' : 'untimed');
+    $('#sum').textContent = P.code + ' ' + P.name + ' · ' + cfg.chs.length + ' ' + TW(P.chs[0], cfg.chs.length !== 1) + ' · ' + (cfg.len === 'full' ? 'full paper' : 'half paper') + ' · ' + (cfg.tim === 'timed' ? 'timed' : 'untimed');
   }
   function fmtMin(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + ' hour' + (h > 1 ? 's' : '') : '') + (h && r ? ' ' : '') + (r ? r + ' minutes' : ''); }
+  $('#course').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var want = b.dataset.co === 'ig'; if (IGK(cfg.p) === want) return; cfg.p = want ? 'I2' : 'P1'; cfg.chs = []; renderSetup(); };
   $('#papers').onclick = function (e) { var b = e.target.closest('.paper'); if (!b) return; cfg.p = b.dataset.p; cfg.chs = []; renderSetup(); };
   $('#chgrid').onchange = function () { cfg.chs = $$('#chgrid input:checked').map(function (i) { return +i.value; }); renderSetup(); };
   $('#chAll').onclick = function () { var P = PAPERS[cfg.p]; cfg.chs = []; for (var c = P.chs[0]; c <= P.chs[1]; c++) cfg.chs.push(c); renderSetup(); };
@@ -120,7 +131,7 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
   function buildMCQ(n, chs) {
     var per = {}, k = chs.length, base = Math.floor(n / k), extra = n - base * k, order = shuffle(chs);
     chs.forEach(function (c) { per[c] = base; }); for (var i = 0; i < extra; i++) per[order[i]]++;
-    var pools = {}; chs.forEach(function (c) { pools[c] = shuffle(B.mcq.filter(function (q) { return q[0] === c; })); });
+    var pools = {}; chs.forEach(function (c) { pools[c] = shuffle(B.mcq.filter(function (q) { return q[0] === c && okq(q, PAPERS[cfg.p]); })); });
     var pick = [], short = 0;
     chs.forEach(function (c) { var take = pools[c].splice(0, per[c]); short += per[c] - take.length; pick = pick.concat(take); });
     while (short > 0) { var any = chs.filter(function (c) { return pools[c].length; }); if (!any.length) break; var c2 = any[Math.floor(Math.random() * any.length)]; pick.push(pools[c2].shift()); short--; }
@@ -128,7 +139,7 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
     return pick.map(function (q) { var idx = [0, 1, 2, 3]; if (!q[5]) idx = shuffle(idx); return { ch: q[0], q: q[1], o: idx.map(function (i) { return q[2][i]; }), a: idx.indexOf(q[3]), why: q[4], pick: -1, flag: false }; });
   }
   function buildSQ(target, chs) {
-    var pools = {}; chs.forEach(function (c) { pools[c] = shuffle(B.sq.filter(function (q) { return q[0] === c; })); });
+    var pools = {}; chs.forEach(function (c) { pools[c] = shuffle(B.sq.filter(function (q) { return q[0] === c && okq(q, PAPERS[cfg.p]); })); });
     var pick = [], tot = 0, order = shuffle(chs), guard = 0;
     while (tot < target && guard++ < 500) {
       var progress = false;
@@ -140,7 +151,7 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
   }
   $('#go').onclick = function () {
     var P = PAPERS[cfg.p]; $('#err').textContent = '';
-    if (!cfg.chs.length) { $('#err').textContent = 'Choose at least one chapter.'; return; }
+    if (!cfg.chs.length) { $('#err').textContent = 'Choose at least one ' + TW(P.chs[0]) + '.'; return; }
     var who = STUDENT ? BM.myName() : ($('.bm-who') ? $('.bm-who').value : '');
     var full = cfg.len === 'full', qs, total, mins;
     if (P.type === 'mcq') { var n = full ? P.full : P.full / 2; qs = buildMCQ(n, cfg.chs); total = qs.length; mins = full ? P.mins : Math.round(P.mins / 2); }
@@ -167,7 +178,7 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
   function cover() {
     var P = PAPERS[X.p], mcq = P.type === 'mcq';
     $('#exam').innerHTML = '<div class="sheet cover"><div class="code">BIOLOGY · ' + P.code + (X.len === 'half' ? ' (half paper)' : '') + '</div><h1>' + P.name + '</h1><p>Mock examination · Biology Masterclass</p>' +
-      '<table><tr><td>Candidate name</td><td><b>' + esc(X.who || '—') + '</b></td></tr><tr><td>Time</td><td><b>' + (X.tim === 'timed' ? fmtMin(X.mins) : 'Untimed practice (exam time ' + fmtMin(X.mins) + ')') + '</b></td></tr><tr><td>Total marks</td><td><b>' + X.total + '</b></td></tr><tr><td>Chapters</td><td>' + X.chs.join(', ') + '</td></tr></table>' +
+      '<table><tr><td>Candidate name</td><td><b>' + esc(X.who || '—') + '</b></td></tr><tr><td>Time</td><td><b>' + (X.tim === 'timed' ? fmtMin(X.mins) : 'Untimed practice (exam time ' + fmtMin(X.mins) + ')') + '</b></td></tr><tr><td>Total marks</td><td><b>' + X.total + '</b></td></tr><tr><td>' + CAP(TW(X.chs[0], 1)) + '</td><td>' + X.chs.map(NUM).join(', ') + '</td></tr></table>' +
       '<div class="box"><h3>Instructions</h3>' + (mcq ? 'There are <b>' + X.qs.length + '</b> questions. Answer <b>all</b> questions.<br>For each question there are four possible answers, <b>A</b>, <b>B</b>, <b>C</b> and <b>D</b>. Choose the <b>one</b> answer you think is correct.<br>Each correct answer scores one mark. No marks are taken away for wrong answers.<br>You may flag questions and come back to them before you finish.' : 'Answer <b>all</b> questions in the spaces provided.<br>Write in full sentences where you are asked to describe or explain. Show your working in calculations.<br>The number of marks for each question or part question is shown in brackets [ ].<br>When you finish, you will mark your answers against the mark scheme.') + '</div>' +
       '<div class="box"><h3>Information</h3>The total mark for this paper is ' + X.total + '.' + (X.tim === 'timed' ? ' The paper is submitted automatically when the time is up.' : '') + ' You may use a calculator.</div>' +
       '<p><b>Do not start until you are ready.</b></p><div class="nav2" style="justify-content:center"><button class="btn" id="xCancel">Cancel</button><button class="btn pri" id="xStart" style="font-size:18px">Start the exam</button></div></div>';
@@ -229,7 +240,7 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
   function record() {
     if (X.saved || !X.who) return; X.saved = true;
     var keep = window.BM_CLS; if (X.cls) window.BM_CLS = X.cls;
-    BM.record({ name: X.who, k: 'mock', ch: 0, sc: X.score, mx: X.total, x: { p: X.p, len: X.len, tim: X.tim, chs: X.chs, sec: Math.round(X.used) } });
+    BM.record({ name: X.who, k: 'mock', ch: 0, sc: X.score, mx: X.total, x: { p: X.p, len: X.len, tim: X.tim, chs: X.chs, sec: Math.round(X.used), co: IGK(X.p) ? 'ig' : 'al' } });
     window.BM_CLS = keep;
     if (PAPERS[X.p].type === 'mcq') X.qs.forEach(function (q) { if (q.pick !== q.a) BM.addMistake({ ch: q.ch, q: q.q, o: q.o, a: q.a, why: q.why }); });
     BM.logActivity('mock');
@@ -238,13 +249,13 @@ body.exam-on header.top,body.exam-on .backlink{display:none}body.exam-on .xbar{b
     document.body.classList.remove('exam-on');
     var P = PAPERS[X.p], pct = Math.round(X.score / X.total * 100), L = 'ABCD', mcq = P.type === 'mcq';
     var by = {}; X.qs.forEach(function (q) { var b = by[q.ch] || (by[q.ch] = [0, 0]); if (mcq) { b[1]++; if (q.pick === q.a) b[0]++; } else { b[1] += q.m; b[0] += Math.min(q.got.length, q.m); } });
-    var bars = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (c) { var b = by[c], p = Math.round(b[0] / b[1] * 100); return '<div><span>' + c + '. ' + esc(CH[c] || '') + '</span><span class="t"><i style="width:' + p + '%"></i></span><b>' + b[0] + '/' + b[1] + '</b></div>'; }).join('');
-    var review = mcq ? X.qs.map(function (q, i) { var ok = q.pick === q.a; return '<div class="rv"><p><b>' + (i + 1) + '.</b> ' + q.q + ' <span class="chip">Chapter ' + q.ch + '</span></p><p class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓ Correct: ' + L[q.a] : '✗ Your answer: ' + (q.pick >= 0 ? L[q.pick] : 'none') + ' · Correct: ' + L[q.a]) + ' (' + q.o[q.a] + ')</p>' + (q.why ? '<p class="note">' + q.why + '</p>' : '') + '</div>'; }).join('')
-      : X.qs.map(function (q, i) { return '<div class="rv"><b>Question ' + (i + 1) + '</b> (Chapter ' + q.ch + '): ' + Math.min(q.got.length, q.m) + ' / ' + q.m + '</div>'; }).join('');
+    var bars = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (c) { var b = by[c], p = Math.round(b[0] / b[1] * 100); return '<div><span>' + NUM(c) + '. ' + esc(CH[c] || '') + '</span><span class="t"><i style="width:' + p + '%"></i></span><b>' + b[0] + '/' + b[1] + '</b></div>'; }).join('');
+    var review = mcq ? X.qs.map(function (q, i) { var ok = q.pick === q.a; return '<div class="rv"><p><b>' + (i + 1) + '.</b> ' + q.q + ' <span class="chip">' + CAP(TW(q.ch)) + ' ' + NUM(q.ch) + '</span></p><p class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓ Correct: ' + L[q.a] : '✗ Your answer: ' + (q.pick >= 0 ? L[q.pick] : 'none') + ' · Correct: ' + L[q.a]) + ' (' + q.o[q.a] + ')</p>' + (q.why ? '<p class="note">' + q.why + '</p>' : '') + '</div>'; }).join('')
+      : X.qs.map(function (q, i) { return '<div class="rv"><b>Question ' + (i + 1) + '</b> (' + CAP(TW(q.ch)) + ' ' + NUM(q.ch) + '): ' + Math.min(q.got.length, q.m) + ' / ' + q.m + '</div>'; }).join('');
     $('#exam').innerHTML = '<div class="wrap"><section class="st-card mres"><p class="note">' + P.code + ' · ' + P.name + (X.len === 'half' ? ' (half paper)' : '') + ' · ' + esc(X.who || 'Not recorded') + '</p><div class="big">' + X.score + ' / ' + X.total + ' <span style="font-size:26px;color:var(--muted)">(' + pct + '%)</span></div>' +
       '<p>Time used: <b>' + clock(X.used) + '</b>' + (X.tim === 'timed' ? ' of ' + fmtMin(X.mins) : '') + (X.timeUp ? ' · ⏰ time ran out' : '') + '</p><p class="note">' + (X.who ? (STUDENT ? '✅ Saved to My progress.' : '✅ Saved to ' + esc(X.who) + '’s record.') : 'Not recorded (no candidate chosen).') + ' Percentages are a guide only; Cambridge sets grade thresholds for each exam series.</p>' +
       '<div class="row"><button class="btn pri" id="rNew">New mock exam</button>' + (mcq && X.score < X.total ? '<a class="btn" href="./mistakes.html">🔁 Practise my mistakes</a>' : '') + '<button class="btn" id="rSame">Same settings, new questions</button></div></section>' +
-      '<section class="st-card"><h2>By chapter</h2><div class="bars">' + bars + '</div></section><section class="st-card"><h2>' + (mcq ? 'Review your answers' : 'Marks per question') + '</h2>' + review + '</section></div>';
+      '<section class="st-card"><h2>By ' + TW(X.chs[0]) + '</h2><div class="bars">' + bars + '</div></section><section class="st-card"><h2>' + (mcq ? 'Review your answers' : 'Marks per question') + '</h2>' + review + '</section></div>';
     $('#rNew').onclick = quit;
     $('#rSame').onclick = function () { cfg = { p: X.p, len: X.len, tim: X.tim, chs: X.chs }; X = null; save(); $('#exam').style.display = 'none'; $('#setup').style.display = ''; renderSetup(); $('#go').click(); };
     window.scrollTo(0, 0);

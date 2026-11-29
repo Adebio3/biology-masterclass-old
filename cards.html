@@ -25,16 +25,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
 <main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
 <section class="hero" style="padding-bottom:0"><h1>🧠 Smart flashcards</h1><p>Spaced repetition: cards you know well come back after longer gaps; cards you find hard come back soon. A few minutes every day works best.</p></section>
-<section class="st-card"><div class="stat" id="stat"></div><h2 style="font-size:17px">Chapters</h2><div class="row"><button class="btn mini" id="as">AS (1–11)</button><button class="btn mini" id="al">A Level (12–19)</button><button class="btn mini" id="all">All</button></div><div class="chgrid" id="chgrid"></div><div class="row"><button class="btn pri" id="go">Review due cards</button><button class="btn" id="learn">Learn new cards</button></div></section>
+<section class="st-card"><div class="stat" id="stat"></div><h2 style="font-size:17px">Chapters or topics</h2><div class="row"><button class="btn mini" id="as">AS (1–11)</button><button class="btn mini" id="al">A Level (12–19)</button><button class="btn mini" id="all">All</button><button class="btn mini" id="igc">IGCSE (Topics 1–21)</button></div><div class="chgrid" id="chgrid"></div><div class="row"><button class="btn pri" id="go">Review due cards</button><button class="btn" id="learn">Learn new cards</button></div></section>
 <section id="deck" hidden><div class="card3" id="card"></div><div class="row" id="rate" style="justify-content:center"></div><p class="note" id="left" style="text-align:center"></p></section>
 </main>
 <footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
-<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/study.js"></script><script src="./assets/app.js"></script>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/study.js"></script><script src="./assets/ig-study.js"></script><script src="./assets/app.js"></script>
 <script>
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; }); ((window.SITE && SITE.courses.igcse.chapters) || []).forEach(function (c) { CH[100 + c.n] = c.title; }); window.CHN = function (c) { return c > 100 ? c - 100 : c; }; window.CHW = function (c) { return (c > 100 ? 'Topic ' : 'Chapter ') + (c > 100 ? c - 100 : c); };
 </script>
 <script>
 (function () {
@@ -43,21 +43,21 @@ var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(funct
   function cardsIn() { var out = []; sel.forEach(function (c) { var d = (window.STUDY || {})[c]; if (d) d.cards.forEach(function (x, i) { out.push({ id: c + ':' + i, ch: c, t: x[0], a: x[1] }); }); }); return out; }
   function stats() { var s = srs(), now = Date.now(), all = cardsIn(), due = all.filter(function (c) { return s[c.id] && s[c.id].due <= now; }), nw = all.filter(function (c) { return !s[c.id]; }), mast = all.filter(function (c) { return s[c.id] && s[c.id].box >= 4; });
     $('#stat').innerHTML = '<div><b>' + due.length + '</b>due now</div><div><b>' + nw.length + '</b>new</div><div><b>' + mast.length + '</b>well learned</div><div><b>' + all.length + '</b>cards</div>'; return { due: due, nw: nw }; }
-  function grid() { var h = ''; for (var c = 1; c <= 19; c++) h += '<label><input type="checkbox" value="' + c + '"' + (sel.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + c + '.</b> ' + esc(CH[c] || '') + '</span></label>'; $('#chgrid').innerHTML = h; }
+  function grid() { var ig = sel.some(function (c) { return c > 100; }), a = ig ? 101 : 1, z = ig ? 121 : 19, h = ''; for (var c = a; c <= z; c++) h += '<label><input type="checkbox" value="' + c + '"' + (sel.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + CHN(c) + '.</b> ' + esc(CH[c] || '') + '</span></label>'; $('#chgrid').innerHTML = h; }
   $('#chgrid').onchange = function () { sel = $$('#chgrid input:checked').map(function (i) { return +i.value; }); BM.saveMine('srsch', sel); stats(); };
   var range = function (a, b) { sel = []; for (var c = a; c <= b; c++) sel.push(c); BM.saveMine('srsch', sel); grid(); stats(); };
-  $('#as').onclick = function () { range(1, 11); }; $('#al').onclick = function () { range(12, 19); }; $('#all').onclick = function () { range(1, 19); };
+  $('#as').onclick = function () { range(1, 11); }; $('#al').onclick = function () { range(12, 19); }; $('#all').onclick = function () { range(1, 19); }; $('#igc').onclick = function () { range(101, 121); };
   $('#go').onclick = function () { q = shuffle(stats().due); start('No cards are due. Learn some new cards instead!'); };
   $('#learn').onclick = function () { q = shuffle(stats().nw).slice(0, 15); start('You have seen every card in these chapters. Great work!'); };
   function start(empty) { $('#deck').hidden = false; if (!q.length) { $('#card').innerHTML = '<p>' + empty + '</p>'; $('#rate').innerHTML = ''; $('#left').textContent = ''; return; } next(); }
   function next() {
     if (!q.length) { $('#card').innerHTML = '<div class="term">🎉 Session complete</div><p>Come back tomorrow for your next review.</p>'; $('#rate').innerHTML = ''; $('#left').textContent = ''; stats(); return; }
     cur = q[0]; flipped = false; stats();
-    $('#card').innerHTML = '<small>Chapter ' + cur.ch + '</small><div class="term">' + esc(cur.t) + '</div><p class="note">Think of the answer, then tap the card.</p>';
+    $('#card').innerHTML = '<small>' + CHW(cur.ch) + '</small><div class="term">' + esc(cur.t) + '</div><p class="note">Think of the answer, then tap the card.</p>';
     $('#rate').innerHTML = '<button class="btn pri" id="show">Show answer</button>'; $('#show').onclick = flip; $('#left').textContent = q.length + ' left';
   }
   function flip() { if (flipped || !cur) return; flipped = true;
-    $('#card').innerHTML = '<small>Chapter ' + cur.ch + '</small><div class="term">' + esc(cur.t) + '</div><div class="ans">' + esc(cur.a) + '</div>';
+    $('#card').innerHTML = '<small>' + CHW(cur.ch) + '</small><div class="term">' + esc(cur.t) + '</div><div class="ans">' + esc(cur.a) + '</div>';
     $('#rate').innerHTML = '<button class="btn" data-r="0" style="border-color:#dc2626;color:#b91c1c">😕 Again</button><button class="btn" data-r="1">🙂 Good</button><button class="btn pri" data-r="2">😎 Easy</button>';
     $$('#rate button').forEach(function (b) { b.onclick = function () { rate(+b.dataset.r); }; }); }
   $('#card').onclick = flip;

@@ -52,48 +52,48 @@ var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(funct
   var R = { lessons: ['🧪', 'Interactive lessons', 'Step-by-step lessons, live simulations and an exam-style quiz for every chapter. They work offline once opened.'],
     videos: ['🎬', 'Animated videos', 'Short animations of the hardest processes, from the Prohabs YouTube channel. More videos are added through the year.'],
     notes: ['📘', 'Coursebook and notes', 'Coursebook chapters, plus flashcards and a mind map of key terms for every chapter.'],
-    practice: ['📝', 'Exam practice', 'Topic questions in the style of Papers 1, 2 and 4 with mark schemes, plus a quiz for every chapter.'] };
+    practice: ['📝', 'Exam practice', 'Topic questions in exam-paper style with mark schemes, plus a quiz for every chapter or topic.'] };
   var q = new URLSearchParams(window.__VQ != null ? window.__VQ : location.search), r = q.get('r'); if (!R[r]) r = 'lessons';
-  var chs = SITE.courses.alevel.chapters, onlyHas = false;
-  var fix = function (u) { return u ? (/^https?:/.test(u) ? u : u.indexOf('../') === 0 ? './' + u.slice(3) : './as-a-level/' + u) : ''; };
+  var IG = q.get('co') === 'ig', chs = SITE.courses[IG ? 'igcse' : 'alevel'].chapters, onlyHas = false, OFF = IG ? 100 : 0, CW = IG ? 'topic' : 'chapter', N = chs.length, DIR = IG ? './igcse/' : './as-a-level/';
+  var fix = function (u) { return u ? (/^https?:/.test(u) ? u : u.indexOf('../') === 0 ? './' + u.slice(3) : DIR + u) : ''; };
   var ext = function (u) { return /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''; };
   var li = function (href, icon, text, note) { return '<li><a href="' + href + '"' + ext(href) + '>' + icon + ' ' + esc(text) + (note ? '<span>' + esc(note) + '</span>' : '') + '</a></li>'; };
   function items(c) {
     var out = [];
-    if (r === 'lessons') { if (c.interactive) { var k = (window.BM_CONTENTS || {})[c.n] || {}; out.push(li(fix(c.interactive), '▶️', 'Open the lesson', (k.lessons ? k.lessons.length + ' lessons · ' : '') + (k.sims ? k.sims.length + ' simulations · ' : '') + 'quiz')); } }
+    if (r === 'lessons') { if (c.interactive) { var k = (window.BM_CONTENTS || {})[OFF + c.n] || {}; out.push(li(fix(c.interactive), '▶️', 'Open the lesson', (k.lessons ? k.lessons.length + ' lessons · ' : '') + (k.sims ? k.sims.length + ' simulations · ' : '') + 'quiz')); } }
     if (r === 'videos') (c.videos || []).forEach(function (v) { out.push(li(v.url, '🎬', v.title, 'YouTube')); });
     if (r === 'notes') { (c.coursebook || []).forEach(function (b) { out.push(li(fix(b.url), '📘', b.title, 'PDF')); });
-      out.push(li('./as-a-level/flashcards.html?c=' + c.n, '🃏', 'Flashcards', 'Key terms')); out.push(li('./as-a-level/mindmap.html?c=' + c.n, '🧠', 'Mind map', 'Whole chapter')); }
-    if (r === 'practice') { if (c.practice) out.push(li(fix(c.practice), '📝', 'Topic questions', 'Paper 1 and 2 style + mark scheme')); if (c.interactive) out.push(li(fix(c.interactive) + '?go=quiz', '✅', 'Chapter quiz', '10 questions')); }
+      out.push(li(DIR + 'flashcards.html?c=' + c.n, '🃏', 'Flashcards', 'Key terms')); out.push(li(DIR + 'mindmap.html?c=' + c.n, '🧠', 'Mind map', 'Whole ' + CW)); }
+    if (r === 'practice') { if (c.practice) out.push(li(fix(c.practice), '📝', 'Topic questions', IG ? 'Papers 1–4 and 6 style + mark scheme' : 'Paper 1 and 2 style + mark scheme')); if (c.interactive) out.push(li(fix(c.interactive) + '?go=quiz', '✅', IG ? 'Topic quiz' : 'Chapter quiz', '10 questions')); }
     return out;
   }
   function contents(c) {
-    var k = (window.BM_CONTENTS || {})[c.n]; if (!k) return '';
+    var k = (window.BM_CONTENTS || {})[OFF + c.n]; if (!k) return '';
     var ol = function (a) { return '<ol>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
     return '<details class="cont"><summary>What is inside</summary><div class="cols"><div><b>Lessons</b>' + ol(k.lessons || []) + '</div><div><b>Simulations</b>' + ol(k.sims || []) + '</div></div></details>';
   }
   function soonText() { return r === 'videos' ? 'Videos for this chapter are coming soon.' : r === 'notes' ? 'Coursebook notes coming soon.' : 'Coming soon.'; }
   function draw() {
     $('#rh').textContent = R[r][0] + ' ' + R[r][1]; $('#rp').textContent = R[r][2]; document.title = R[r][1] + ' · Biology Masterclass';
-    $('#tabs').innerHTML = Object.keys(R).map(function (k) { return '<a href="?r=' + k + '"' + (k === r ? ' aria-current="page"' : '') + ' data-r="' + k + '">' + R[k][0] + ' ' + R[k][1] + '</a>'; }).join('');
+    $('#tabs').innerHTML = '<span style="display:inline-flex;gap:6px;margin-right:12px"><a href="?r=' + r + '"' + (IG ? '' : ' aria-current="page"') + ' data-co="al">AS &amp; A Level</a><a href="?r=' + r + '&co=ig"' + (IG ? ' aria-current="page"' : '') + ' data-co="ig">IGCSE</a></span>' + Object.keys(R).map(function (k) { return '<a href="?r=' + k + (IG ? '&co=ig' : '') + '"' + (k === r ? ' aria-current="page"' : '') + ' data-r="' + k + '">' + R[k][0] + ' ' + R[k][1] + '</a>'; }).join('');
     var withRes = chs.filter(function (c) { return r === 'videos' ? (c.videos || []).length : r === 'notes' ? true : r === 'lessons' ? !!c.interactive : !!(c.practice || c.interactive); }).length;
     var nv = chs.reduce(function (a, c) { return a + (c.videos || []).length; }, 0), nb = chs.filter(function (c) { return (c.coursebook || []).length; }).length;
-    var line = r === 'videos' ? '<b>' + nv + '</b> video' + (nv === 1 ? '' : 's') + ' so far, in <b>' + withRes + '</b> of 19 chapters.' + (SITE.youtube ? ' <a href="' + SITE.youtube + '" target="_blank" rel="noopener">Open the YouTube channel ›</a>' : '')
-      : r === 'notes' ? 'Flashcards and mind maps for all <b>19</b> chapters · coursebook PDFs for <b>' + nb + '</b> chapter' + (nb === 1 ? '' : 's') + ' so far.'
-      : r === 'practice' ? 'Topic questions and quizzes for <b>' + withRes + '</b> of 19 chapters. For full papers, try <a href="./mock.html">📝 Mock exams</a> or <a href="./rush.html">⚡ Question Rush</a>.'
-      : 'Interactive lessons for <b>' + withRes + '</b> of 19 chapters.';
-    $('#sum').innerHTML = '<p style="margin:0">' + line + '</p>' + (r === 'videos' ? '<label class="filt"><input type="checkbox" id="only"' + (onlyHas ? ' checked' : '') + '> Show only chapters that have videos</label>' : '');
+    var line = r === 'videos' ? '<b>' + nv + '</b> video' + (nv === 1 ? '' : 's') + ' so far, in <b>' + withRes + '</b> of ' + N + ' ' + CW + 's.' + (SITE.youtube ? ' <a href="' + SITE.youtube + '" target="_blank" rel="noopener">Open the YouTube channel ›</a>' : '')
+      : r === 'notes' ? 'Flashcards and mind maps for all <b>' + N + '</b> ' + CW + 's · coursebook PDFs for <b>' + nb + '</b> ' + CW + (nb === 1 ? '' : 's') + ' so far.'
+      : r === 'practice' ? 'Topic questions and quizzes for <b>' + withRes + '</b> of ' + N + ' ' + CW + 's. For full papers, try <a href="./mock.html">📝 Mock exams</a> or <a href="./rush.html">⚡ Question Rush</a>.'
+      : 'Interactive lessons for <b>' + withRes + '</b> of ' + N + ' ' + CW + 's.';
+    $('#sum').innerHTML = '<p style="margin:0">' + line + '</p>' + (r === 'videos' ? '<label class="filt"><input type="checkbox" id="only"' + (onlyHas ? ' checked' : '') + '> Show only ' + CW + 's that have videos</label>' : '');
     var o = $('#only'); if (o) o.onchange = function () { onlyHas = o.checked; draw(); };
     var html = '';
-    [['AS Level', 'AS'], ['A Level', 'A']].forEach(function (L) {
-      var cs = chs.filter(function (c) { return c.level === L[1] || (L[1] === 'A' && c.level !== 'AS'); });
+    (IG ? [['IGCSE', 'IGCSE']] : [['AS Level', 'AS'], ['A Level', 'A']]).forEach(function (L) {
+      var cs = chs.filter(function (c) { return IG || c.level === L[1] || (L[1] === 'A' && c.level !== 'AS'); });
       var cards = cs.map(function (c) { var it = items(c); if (onlyHas && !it.length) return '';
-        return '<div class="rc' + (it.length ? '' : ' dim') + '"><div class="hd"><span class="num" style="background:' + (c.colour || '#15803d') + '">' + c.n + '</span><a href="./as-a-level/chapter.html?c=' + c.n + '"><b>' + esc(c.title) + '</b></a></div>' + (it.length ? '<ul>' + it.join('') + '</ul>' : '<p class="soon">' + soonText() + '</p>') + (r === 'lessons' ? contents(c) : '') + '</div>'; }).join('');
-      if (cards) html += '<h2 class="lvl">' + L[0] + ' <small class="note">Chapters ' + cs[0].n + '–' + cs[cs.length - 1].n + '</small></h2><div class="rgrid">' + cards + '</div>';
+        return '<div class="rc' + (it.length ? '' : ' dim') + '"><div class="hd"><span class="num" style="background:' + (c.colour || '#15803d') + '">' + c.n + '</span><a href="' + DIR + 'chapter.html?c=' + c.n + '"><b>' + esc(c.title) + '</b></a></div>' + (it.length ? '<ul>' + it.join('') + '</ul>' : '<p class="soon">' + soonText() + '</p>') + (r === 'lessons' ? contents(c) : '') + '</div>'; }).join('');
+      if (cards) html += '<h2 class="lvl">' + L[0] + ' <small class="note">' + (IG ? 'Topics ' : 'Chapters ') + cs[0].n + '–' + cs[cs.length - 1].n + '</small></h2><div class="rgrid">' + cards + '</div>';
     });
     $('#list').innerHTML = html || '<p class="note">Nothing here yet.</p>';
   }
-  $('#tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-r]'); if (!a) return; e.preventDefault(); r = a.dataset.r; try { history.replaceState(null, '', '?r=' + r); } catch (x) {} draw(); window.scrollTo(0, 0); });
+  $('#tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-r],a[data-co]'); if (!a) return; e.preventDefault(); if (a.dataset.co) { IG = a.dataset.co === 'ig'; chs = SITE.courses[IG ? 'igcse' : 'alevel'].chapters; OFF = IG ? 100 : 0; CW = IG ? 'topic' : 'chapter'; N = chs.length; DIR = IG ? './igcse/' : './as-a-level/'; } else r = a.dataset.r; try { history.replaceState(null, '', '?r=' + r + (IG ? '&co=ig' : '')); } catch (x) {} draw(); window.scrollTo(0, 0); });
   draw();
 })();
 </script>
