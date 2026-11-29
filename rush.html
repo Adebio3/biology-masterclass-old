@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question Rush · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg)}
+#play{display:none;position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 0,#4c1d95,#0f172a 70%);color:#fff;overflow:auto}
+.ptop{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;max-width:900px;margin:0 auto;font-weight:700}
+.tbar{height:10px;background:rgba(255,255,255,.15);border-radius:6px;max-width:860px;margin:0 auto;overflow:hidden}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444)}
+.pq{max-width:860px;margin:22px auto;padding:0 16px}.pq h2{font-size:22px;line-height:1.45;margin:0 0 18px;color:#fff}
+.pq .ops{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pq .ops button{border:0;border-radius:16px;padding:18px;font:700 17px inherit;text-align:left;cursor:pointer;color:#0f172a;background:#fff;min-height:74px}
+.pq .ops button:nth-child(1){background:#fde68a}.pq .ops button:nth-child(2){background:#a7f3d0}.pq .ops button:nth-child(3){background:#bfdbfe}.pq .ops button:nth-child(4){background:#fbcfe8}
+.pq .ops button.right{outline:5px solid #22c55e}.pq .ops button.wrong{outline:5px solid #ef4444;opacity:.7}
+.score{font-size:28px}.streak{background:#f59e0b;color:#111;border-radius:999px;padding:3px 12px;font-size:15px}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:900 48px inherit;color:#facc15;pointer-events:none;animation:up .7s forwards}@keyframes up{to{transform:translate(-50%,-120%);opacity:0}}
+.end{max-width:620px;margin:40px auto;text-align:center;padding:0 16px}.end .big{font-size:64px;font-weight:900;color:#facc15}.end .btn{margin:6px}
+@media (max-width:600px){.pq .ops{grid-template-columns:1fr}}
+</style></head>
+<body data-page="rush" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./mock.html">📝 Mock exams</a><a href="./leaderboard.html">🏆 Leaderboard</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./index.html">‹ Home</a>
+<section class="hero" style="padding-bottom:0"><h1>⚡ Question Rush</h1><p>90 seconds. Answer as many questions as you can. +10 for each correct answer, double points after 3 in a row, triple after 6. A wrong answer ends your streak. Your best score each week goes on the class leaderboard.</p></section>
+<section class="st-card" id="who"></section>
+<section class="st-card"><h2>Chapters</h2><div class="row"><button class="btn mini" id="as">AS (1–11)</button><button class="btn mini" id="al">A Level (12–19)</button><button class="btn mini" id="all">All 19</button></div><div class="chgrid" id="chgrid"></div>
+<div class="row"><button class="btn pri" id="go" style="font-size:18px">⚡ Start the rush</button></div><p id="pb" class="note"></p><p id="err" style="color:#b91c1c;font-weight:600"></p></section>
+</main>
+<div id="play"></div>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/bank.js"></script><script src="./assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var B = window.BM_BANK || { mcq: [] }, CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+  var STUDENT = window.BM_MODE === 'student', DUR = 90, sel = [];
+  try { sel = JSON.parse(localStorage.getItem('bm.rush.chs') || '[]'); } catch (e) {} if (!sel.length) sel = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  function who() {
+    if (STUDENT) { $('#who').innerHTML = '<div style="display:flex;gap:12px;align-items:center">' + BM.avatar(BM.myName(), 44) + '<b>Player: ' + esc(BM.myName()) + '</b></div>'; return; }
+    $('#who').innerHTML = '<h2>Player</h2>' + BM.picker('Player'); var pk = $('.bm-pick'), cs = $('.bm-cls', pk), w = $('.bm-who', pk);
+    cs.onchange = function () { BM.setCur(cs.value); var last = BM.last(); w.innerHTML = '<option value="">Not recorded</option>' + BM.roster().map(function (s) { return '<option' + (s.name === last ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join(''); best(); };
+    w.onchange = function () { BM.last(w.value); best(); };
+  }
+  function player() { return STUDENT ? BM.myName() : ($('.bm-who') ? $('.bm-who').value : ''); }
+  function mine() { var p = player(); if (!p) return []; var me = BM.byName(p); return BM.results().filter(function (r) { return r.k === 'rush' && me && r.s === me.id; }); }
+  function best() { var m = mine(), wk = BM.week(), all = m.reduce(function (a, r) { return Math.max(a, r.sc); }, 0), w = m.filter(function (r) { return BM.week(r.t) === wk; }).reduce(function (a, r) { return Math.max(a, r.sc); }, 0); $('#pb').textContent = player() ? 'Personal best: ' + all + ' · Best this week: ' + w : ''; return { all: all, w: w }; }
+  function grid() { var h = ''; for (var c = 1; c <= 19; c++) h += '<label><input type="checkbox" value="' + c + '"' + (sel.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + c + '.</b> ' + esc(CH[c] || '') + '</span></label>'; $('#chgrid').innerHTML = h; }
+  $('#chgrid').onchange = function () { sel = $$('#chgrid input:checked').map(function (i) { return +i.value; }); };
+  var range = function (a, b) { sel = []; for (var c = a; c <= b; c++) sel.push(c); grid(); };
+  $('#as').onclick = function () { range(1, 11); }; $('#al').onclick = function () { range(12, 19); }; $('#all').onclick = function () { range(1, 19); };
+  var G = null, tk = null;
+  $('#go').onclick = function () {
+    if (!sel.length) { $('#err').textContent = 'Choose at least one chapter.'; return; } $('#err').textContent = '';
+    try { localStorage.setItem('bm.rush.chs', JSON.stringify(sel)); } catch (e) {}
+    var pool = shuffle(B.mcq.filter(function (q) { return sel.indexOf(q[0]) >= 0; }));
+    G = { pool: pool, i: 0, score: 0, streak: 0, right: 0, n: 0, t0: Date.now(), lock: false, who: player(), cls: STUDENT ? '' : BM.cur() };
+    $('#play').style.display = 'block'; document.body.style.overflow = 'hidden'; show(); tk = setInterval(time, 100);
+  };
+  function mult() { return G.streak >= 6 ? 3 : G.streak >= 3 ? 2 : 1; }
+  function show() {
+    var q = G.pool[G.i % G.pool.length], idx = q[5] ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3]); G.cur = { q: q, idx: idx };
+    $('#play').innerHTML = '<div class="ptop"><span class="score" id="sc">' + G.score + '</span><span>' + (mult() > 1 ? '<span class="streak">🔥 ×' + mult() + '</span>' : '') + '</span><span id="tm" style="font-size:22px"></span><button class="btn" id="quit" style="background:rgba(255,255,255,.15);color:#fff;border:0">✕</button></div><div class="tbar"><i id="tb"></i></div>' +
+      '<div class="pq"><p style="opacity:.7;margin:0 0 6px">Chapter ' + q[0] + '</p><h2>' + q[1] + '</h2><div class="ops">' + idx.map(function (i, j) { return '<button data-j="' + j + '">' + q[2][i] + '</button>'; }).join('') + '</div><p style="text-align:center;margin-top:14px"><button class="btn" id="skip" style="background:rgba(255,255,255,.12);color:#fff;border:0">Skip ›</button></p></div>';
+    $$('.ops button').forEach(function (b) { b.onclick = function () { answer(+b.dataset.j, b); }; });
+    $('#skip').onclick = function () { G.streak = 0; G.i++; show(); }; $('#quit').onclick = function () { end(true); }; time();
+  }
+  function answer(j, b) {
+    if (G.lock) return; G.lock = true; G.n++;
+    var ok = G.cur.idx[j] === G.cur.q[3];
+    if (ok) { G.streak++; G.right++; var pts = 10 * mult(); G.score += pts; b.classList.add('right'); document.body.insertAdjacentHTML('beforeend', '<div class="pop">+' + pts + '</div>'); setTimeout(function () { var p = $('.pop'); if (p) p.remove(); }, 700); }
+    else { G.streak = 0; b.classList.add('wrong'); var cq = G.cur.q; BM.addMistake({ ch: cq[0], q: cq[1], o: cq[2], a: cq[3], why: cq[4] }); $$('.ops button')[G.cur.idx.indexOf(G.cur.q[3])].classList.add('right'); }
+    setTimeout(function () { G.lock = false; if (!G) return; G.i++; show(); }, ok ? 350 : 900);
+  }
+  function time() { if (!G) return; var l = Math.max(0, DUR - (Date.now() - G.t0) / 1000), t = $('#tm'), b = $('#tb'); if (t) t.textContent = '⏱ ' + Math.ceil(l); if (b) b.style.width = (l / DUR * 100) + '%'; if (l <= 0) end(false); }
+  function end(quit) {
+    clearInterval(tk); var g = G; G = null; if (!g) return;
+    var prev = best();
+    BM.logActivity('rush'); if (!quit && g.who) { var keep = window.BM_CLS; if (g.cls) window.BM_CLS = g.cls; BM.record({ name: g.who, k: 'rush', ch: 0, sc: g.score, mx: 0, x: { c: g.right, n: g.n, d: DUR } }); window.BM_CLS = keep; }
+    var acc = g.n ? Math.round(g.right / g.n * 100) : 0, nb = g.score > prev.all && g.score > 0, nw = g.score > prev.w && g.score > 0;
+    $('#play').innerHTML = '<div class="end">' + (quit ? '<h2>Rush stopped</h2>' : '<h2>⏱ Time!</h2>') + '<div class="big">' + g.score + '</div><p>' + g.right + ' correct out of ' + g.n + ' answered (' + acc + '%)</p>' +
+      (!quit && g.who ? '<p style="font-size:20px">' + (nb ? '🏆 New personal best!' : nw ? '⭐ New best this week!' : 'Best this week: ' + Math.max(prev.w, g.score)) + '</p><p style="opacity:.8">Saved for ' + esc(g.who) + (STUDENT ? '. Send your progress file to your teacher to appear on the class leaderboard.' : '.') + '</p>' : (quit ? '<p style="opacity:.8">Not saved.</p>' : '<p style="opacity:.8">Not saved: no player chosen.</p>')) +
+      '<p><button class="btn pri" id="again">Play again</button><button class="btn" id="back" style="background:#fff">Back</button><a class="btn" href="./leaderboard.html" style="background:#facc15;color:#111">🏆 Leaderboard</a></p></div>';
+    $('#again').onclick = function () { $('#go').click(); }; $('#back').onclick = function () { $('#play').style.display = 'none'; document.body.style.overflow = ''; best(); };
+  }
+  who(); grid(); best();
+})();
+</script></body></html>

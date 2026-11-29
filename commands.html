@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Command words · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);align-items:flex-start}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:24px}
+.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:#dcfce7}.qopts button.wrong{border-color:#dc2626;background:#fee2e2}
+.cw{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cw div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}.cw b{font:700 17px Lexend,sans-serif;color:var(--brand)}.cw p{margin:4px 0 0;font-size:14px}.cw small{display:block;color:var(--muted);margin-top:6px;font-size:13px}
+.ans{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);margin:8px 0;font-size:15px}
+
+</style></head>
+<body data-page="commands" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
+<section class="hero" style="padding-bottom:0"><h1>🗣️ Command words</h1><p>The command word tells you what kind of answer the examiner wants. Many marks are lost by describing when the question says explain. Learn them here, then test yourself.</p></section>
+<section class="st-card"><div class="row"><button class="btn pri" id="m1">🎯 Match the meaning</button><button class="btn pri" id="m2">✍️ Which answer fits?</button></div><div id="game"></div></section>
+<section class="st-card"><h2>The command words</h2><div class="cw" id="list"></div></section>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/app.js"></script>
+<script>
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+</script>
+<script>
+(function () {
+  var W = [
+    ['State', 'Give a short answer, such as a name, a value or a fact. No explanation needed.', 'State the function of the nucleolus.'],
+    ['Identify', 'Name or pick out something, for example from a diagram, graph or list.', 'Identify structure X on the diagram.'],
+    ['Give', 'Produce an answer from what you know or from the information given.', 'Give two features of a capillary.'],
+    ['Define', 'Give the precise meaning of a term.', 'Define the term osmosis.'],
+    ['Describe', 'Say what something is like or what happens: features, steps or trends. You do not need to say why.', 'Describe the trend shown in the graph.'],
+    ['Outline', 'Set out the main points briefly, without detail.', 'Outline the stages of mitosis.'],
+    ['Explain', 'Give reasons or mechanisms: say why or how something happens, using biological ideas.', 'Explain why the rate levels off at high temperature.'],
+    ['Suggest', 'Use your knowledge to put forward a sensible idea for an unfamiliar situation. More than one answer may be right.', 'Suggest why this plant has sunken stomata.'],
+    ['Compare', 'Give similarities and differences, matching each point for both things.', 'Compare the structure of arteries and veins.'],
+    ['Contrast', 'Give differences only, matching each point for both things.', 'Contrast mitosis and meiosis.'],
+    ['Calculate', 'Work out a number from the data. Show your working and give units.', 'Calculate the magnification of the image.'],
+    ['Determine', 'Find a value from the information given, for example by reading a graph.', 'Determine the rate at 20 °C from the graph.'],
+    ['Predict', 'Say what you expect to happen, using the information given or a pattern.', 'Predict the effect of removing the enzyme inhibitor.'],
+    ['Discuss', 'Write about an issue, giving arguments or points on both sides.', 'Discuss the advantages and disadvantages of GM crops.'],
+    ['Evaluate', 'Judge the quality, importance or reliability of something, with reasons.', 'Evaluate the conclusion drawn by the student.'],
+    ['Analyse', 'Examine data or information in detail to find patterns and relationships.', 'Analyse the results in Table 2.1.'],
+    ['Justify', 'Support a statement or choice with evidence or reasons.', 'Justify your choice of statistical test.'],
+    ['Sketch', 'Make a simple drawing or graph showing the main features. It does not need to be exact.', 'Sketch the shape of the oxygen dissociation curve.'],
+  ];
+  var Q = [
+    ['Describe the effect of temperature on enzyme activity shown in Fig. 1.', ['Activity increases from 10 °C to a peak at 40 °C, then falls sharply to zero at 60 °C.', 'Activity increases because molecules gain kinetic energy and collide more often; above 40 °C the enzyme is denatured.'], 0, 'Describe = say what the graph shows (trend, peak, values). The reasons belong in an "explain" question.'],
+    ['Explain why enzyme activity falls above 40 °C.', ['Activity falls from 40 °C to 60 °C.', 'Hydrogen bonds break, the active site changes shape, so the substrate no longer fits and fewer enzyme–substrate complexes form.'], 1, 'Explain = give the reason, using biological ideas.'],
+    ['State the name of the enzyme that joins DNA fragments.', ['DNA ligase.', 'DNA ligase, an enzyme that forms phosphodiester bonds between nucleotides so that sticky ends are sealed after base pairing.'], 0, 'State = a short answer. Extra detail wastes time.'],
+    ['Suggest why animals living in deserts may produce very concentrated urine.', ['Desert animals produce concentrated urine.', 'They may have long loops of Henle, so more water is reabsorbed, which conserves water where it is scarce.'], 1, 'Suggest = apply what you know to a new situation and give a sensible reason.'],
+    ['Compare the structure of an artery and a vein.', ['Arteries have thick walls. Veins have valves.', 'Both have three layers; the artery has a thicker muscular wall than the vein; the artery has a narrower lumen than the vein; the vein has valves but the artery does not.'], 1, 'Compare = similarities and differences, with each point made for both structures.'],
+    ['Define the term allele.', ['A version of a gene.', 'Alleles are like versions; for example the gene for height can be tall or dwarf.'], 0, 'Define = the precise meaning. Examples are not needed.'],
+    ['Outline the role of ATP in muscle contraction.', ['ATP binds to myosin heads, allowing them to detach from actin; hydrolysis of ATP re-cocks the head.', 'Muscles need ATP.'], 0, 'Outline = the main points briefly, but they must still be the key points.'],
+    ['Calculate the actual length of a cell that is 30 mm long in a drawing at ×1500 magnification.', ['About 20 µm.', '30 mm ÷ 1500 = 0.02 mm = 20 µm.'], 1, 'Calculate = show your working and give units.'],
+    ['Predict the effect on the rate of photosynthesis of increasing CO₂ concentration when light intensity is low.', ['Little or no increase, because light is the limiting factor.', 'CO₂ is used by rubisco in the Calvin cycle.'], 0, 'Predict = say what will happen; a short reason helps.'],
+    ['Discuss the use of antibiotics to treat infections.', ['Antibiotics kill bacteria.', 'They are effective against bacterial infections and save lives, but overuse selects for resistant strains and they do not work against viruses.'], 1, 'Discuss = points on more than one side.'],
+    ['Identify the stage of mitosis shown in the photograph.', ['Anaphase.', 'Anaphase, because the chromatids have separated and are moving towards opposite poles, pulled by spindle fibres.'], 0, 'Identify = name it. (Give the reason only if the question asks you to.)'],
+    ['Evaluate the student’s conclusion that temperature has no effect on the rate.', ['The conclusion is wrong.', 'The conclusion is not well supported: only three temperatures were tested, there were no repeats and the results overlap, so more data are needed.'], 1, 'Evaluate = judge it, with reasons.'],
+    ['Describe how the concentration of glucose in the blood changes after a meal (Fig. 3).', ['It rises from 5 to 8 mmol dm⁻³ in 30 minutes and then falls back to 5 by 120 minutes.', 'Insulin is released by β cells, which causes cells to take up glucose.'], 0, 'Describe = use the data and the trend; no mechanism needed.'],
+    ['Explain how the structure of the alveoli is adapted for gas exchange.', ['There are many alveoli with thin walls and capillaries.', 'Many alveoli give a large surface area and the walls are one cell thick, giving a short diffusion distance, so oxygen diffuses quickly into the blood.'], 1, 'Explain = link each feature to how it helps.'],
+    ['Contrast the structure of DNA and RNA.', ['DNA is double-stranded but RNA is single-stranded; DNA contains deoxyribose but RNA contains ribose; DNA has thymine but RNA has uracil.', 'Both are polynucleotides made of nucleotides joined by phosphodiester bonds.'], 0, 'Contrast = differences only, matched point by point.'],
+    ['Suggest one reason why the results of the two groups were different.', ['The groups were different.', 'The second group may have been kept at a higher temperature, so enzyme activity was greater.'], 1, 'Suggest = a sensible, specific idea.'],
+    ['Determine the rate of reaction at 3 minutes from the graph.', ['Draw a tangent at 3 minutes: rise ÷ run = 12 cm³ ÷ 4 min = 3 cm³ min⁻¹.', 'The reaction is fastest at the start.'], 0, 'Determine = find the value from the data; show how.'],
+    ['Justify the use of the chi-squared test for these results.', ['The data are categories (counts) and we are comparing observed with expected numbers.', 'Chi-squared is a statistical test.'], 0, 'Justify = give the reason that supports the choice.'],
+  ];
+  $('#list').innerHTML = W.map(function (w) { return '<div><b>' + w[0] + '</b><p>' + esc(w[1]) + '</p><small>e.g. ' + esc(w[2]) + '</small></div>'; }).join('');
+  var G = null;
+  function end() { $('#game').innerHTML = '<h2>Score: ' + G.score + ' / ' + G.n + '</h2><p class="note">' + (G.score === G.n ? 'Perfect! 🎉' : 'Try again to beat your score.') + '</p>'; }
+  $('#m1').onclick = function () { G = { score: 0, n: 10, i: 0, items: shuffle(W).slice(0, 10) }; m1(); };
+  function m1() {
+    if (G.i >= G.n) return end(); var w = G.items[G.i], opts = shuffle([w].concat(shuffle(W.filter(function (x) { return x !== w; })).slice(0, 3)));
+    $('#game').innerHTML = '<p class="note">' + (G.i + 1) + ' of ' + G.n + ' · score ' + G.score + '</p><p style="font-size:18px">Which command word means: <b>' + esc(w[1]) + '</b></p><div class="qopts">' + opts.map(function (o) { return '<button data-w="' + o[0] + '">' + o[0] + '</button>'; }).join('') + '</div><div id="fb"></div>';
+    $$('.qopts button', $('#game')).forEach(function (b) { b.onclick = function () { if (G.lock) return; G.lock = 1; var ok = b.dataset.w === w[0]; b.classList.add(ok ? 'right' : 'wrong'); if (ok) { G.score++; BM.logActivity('cmd'); } else $$('.qopts button').forEach(function (x) { if (x.dataset.w === w[0]) x.classList.add('right'); }); $('#fb').innerHTML = '<p class="note">Example: ' + esc(w[2]) + '</p><button class="btn pri" id="nx">Next ›</button>'; $('#nx').onclick = function () { G.lock = 0; G.i++; m1(); }; }; });
+  }
+  $('#m2').onclick = function () { G = { score: 0, n: 10, i: 0, items: shuffle(Q).slice(0, 10) }; m2(); };
+  function m2() {
+    if (G.i >= G.n) return end(); var q = G.items[G.i], idx = shuffle([0, 1]);
+    $('#game').innerHTML = '<p class="note">' + (G.i + 1) + ' of ' + G.n + ' · score ' + G.score + '</p><p style="font-size:18px"><b>' + esc(q[0]) + '</b></p><p>Which answer fits the command word best?</p>' + idx.map(function (i, j) { return '<div class="ans"><b>Answer ' + 'XY'[j] + '</b><br>' + esc(q[1][i]) + '</div>'; }).join('') + '<div class="qopts">' + idx.map(function (i, j) { return '<button data-i="' + i + '">Answer ' + 'XY'[j] + '</button>'; }).join('') + '</div><div id="fb"></div>';
+    $$('.qopts button', $('#game')).forEach(function (b) { b.onclick = function () { if (G.lock) return; G.lock = 1; var ok = +b.dataset.i === q[2]; b.classList.add(ok ? 'right' : 'wrong'); if (ok) { G.score++; BM.logActivity('cmd'); } $('#fb').innerHTML = '<p>' + (ok ? '✅ ' : '❌ ') + esc(q[3]) + '</p><button class="btn pri" id="nx">Next ›</button>'; $('#nx').onclick = function () { G.lock = 0; G.i++; m2(); }; }; });
+  }
+})();
+</script>
+</body></html>

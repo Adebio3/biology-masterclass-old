@@ -1,0 +1,29 @@
+{
+ "name": "Biology Masterclass (Student)",
+ "short_name": "Biology MC",
+ "description": "Cambridge AS & A Level Biology 9700: lessons, mock exams, Question Rush and study tools. Sign in with the username and password from your teacher.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f0fdf4",
+ "theme_color": "#15803d",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

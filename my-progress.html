@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My progress · Biology Masterclass</title>
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.st-card h2{margin:0 0 8px}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:120px}.stat b{display:block;font-size:24px}
+table.prog{width:100%;border-collapse:collapse;font-size:15px}table.prog th,table.prog td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}table.prog th{font-size:13px;color:var(--muted)}
+.bar{height:8px;border-radius:6px;background:var(--soft);min-width:80px}.bar i{display:block;height:100%;border-radius:6px;background:var(--brand)}
+.namerow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.namerow input{font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-width:220px}
+</style></head>
+<body data-page="progress" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./as-a-level/index.html">AS &amp; A Level 9700</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./index.html">‹ Home</a>
+<section class="hero" style="padding-bottom:4px"><h1>My progress</h1><p>Your quiz and topic-question scores are saved on this device. Send them to your teacher whenever you are asked.</p></section>
+
+<section class="st-card"><h2>👤 About me</h2>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span id="av"></span><div><label class="btn mini" for="ph">📷 Choose my photo</label><input type="file" id="ph" accept="image/*" hidden> <button class="btn mini" id="phDel">Remove photo</button><p class="note" style="margin:6px 0 0">Your photo stays on this phone and is sent to your teacher with your progress file.</p></div></div>
+<div class="namerow"><label for="nm"><b>My name</b></label><input id="nm" maxlength="40" placeholder="Type your full name"><button class="btn" id="nmSave">Save</button><span id="nmMsg" class="note"></span></div>
+<p class="note" style="margin-top:8px">Username: <b id="un"></b></p></section>
+
+<section class="st-card"><h2>🔥 Streak and badges</h2><div id="sb"></div><p><a class="btn" href="./tools.html">🧰 Study tools and all badges</a></p></section>
+<section class="st-card"><h2>📝 Mock exams and ⚡ Question Rush</h2><div class="stat" id="stat2"></div><div id="mocks"></div><p><a class="btn pri" href="./mock.html">📝 Start a mock exam</a> <a class="btn" href="./rush.html">⚡ Play Question Rush</a> <a class="btn" href="./leaderboard.html">🏆 Leaderboard</a></p></section>
+<section class="st-card"><h2>📊 My chapter scores</h2><div class="stat" id="stat"></div>
+<div class="scroll"><table class="prog"><thead><tr><th>Chapter</th><th>Quizzes</th><th>Topic questions</th><th>Best</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section class="st-card"><h2>📤 Send my progress to my teacher</h2><p class="note">This saves a small file with your scores. Send it to your teacher (for example on WhatsApp). Your teacher adds it to the class record.</p>
+<div class="row"><button class="btn pri" id="send">Save my progress file</button></div><p id="sendMsg" class="note"></p></section>
+
+<section class="st-card"><h2>🕘 Recent activity</h2><div id="recent" class="note"></div></section>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); }, esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var titles = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { titles[c.n] = c.title; });
+  $('#un').textContent = window.BM_USER || '—'; $('#nm').value = window.BM_NAME && window.BM_NAME !== window.BM_USER ? window.BM_NAME : '';
+  $('#nmSave').onclick = function () { var v = $('#nm').value.trim(); if (!v) return; if (parent.BMsetName) parent.BMsetName(v); window.BM_NAME = v; $('#nmMsg').textContent = '✅ Saved'; };
+  var drawAv = function () { $('#av').innerHTML = BM.avatar(BM.myName(), 84); };
+  drawAv();
+  $('#ph').onchange = function (e) { var f = e.target.files[0]; if (f) BM.photoFromFile(f, function (p) { if (p) { BM.myPhoto(p); drawAv(); } }); };
+  $('#phDel').onclick = function () { BM.myPhoto(''); drawAv(); };
+  var stk = BM.streak(), bdg = BM.badges(); $('#sb').innerHTML = '<p style="font-size:18px"><b>' + (stk.now ? '🔥 ' + stk.now + '-day streak' : '🌙 No streak yet') + '</b> · best ' + stk.best + ' days</p><p style="font-size:30px;letter-spacing:4px">' + (bdg.filter(function (b) { return b.got; }).map(function (b) { return '<span title="' + esc(b.name) + '">' + b.icon + '</span>'; }).join('') || '<span class="note" style="font-size:15px;letter-spacing:0">Earn badges by quizzing, mocks, Question Rush and daily study.</span>') + '</p>';
+  var ALL = BM.myResults(), R = ALL.filter(function (r) { return r.k === 'quiz' || r.k === 'practice'; });
+  var MK = ALL.filter(function (r) { return r.k === 'mock'; }), RU = ALL.filter(function (r) { return r.k === 'rush'; }), wk = BM.week();
+  var PN = { P1: 'Paper 1 Multiple Choice', P2: 'Paper 2 AS Structured', P4: 'Paper 4 A Level Structured' };
+  $('#stat2').innerHTML = '<div><b>' + MK.length + '</b>mock exams</div><div><b>' + (MK.length ? Math.round(MK.reduce(function (a, r) { return a + r.sc / r.mx; }, 0) / MK.length * 100) + '%' : '—') + '</b>mock average</div><div><b>' + RU.reduce(function (a, r) { return Math.max(a, r.sc); }, 0) + '</b>Rush best</div><div><b>' + RU.filter(function (r) { return BM.week(r.t) === wk; }).reduce(function (a, r) { return Math.max(a, r.sc); }, 0) + '</b>Rush best this week</div>';
+  $('#mocks').innerHTML = MK.length ? '<table class="prog"><thead><tr><th>Date</th><th>Paper</th><th>Chapters</th><th>Score</th></tr></thead><tbody>' + MK.slice().reverse().map(function (r) { var x = r.x || {}; return '<tr><td>' + new Date(r.t).toLocaleDateString() + '</td><td>' + (PN[x.p] || 'Mock') + (x.len === 'half' ? ' (half)' : '') + '</td><td>' + (x.chs ? x.chs.join(', ') : '') + '</td><td><b>' + r.sc + ' / ' + r.mx + '</b> (' + Math.round(r.sc / r.mx * 100) + '%)</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No mock exams yet.</p>';
+  var q = R.filter(function (r) { return r.k === 'quiz'; }), p = R.filter(function (r) { return r.k === 'practice'; });
+  var avg = function (a) { return a.length ? Math.round(a.reduce(function (s, r) { return s + r.sc / r.mx; }, 0) / a.length * 100) : null; };
+  $('#stat').innerHTML = '<div><b>' + q.length + '</b>quizzes</div><div><b>' + (avg(q) == null ? '—' : avg(q) + '%') + '</b>quiz average</div><div><b>' + p.length + '</b>topic question sets</div><div><b>' + (avg(p) == null ? '—' : avg(p) + '%') + '</b>topic average</div>';
+  var by = {}; R.forEach(function (r) { (by[r.ch] = by[r.ch] || []).push(r); });
+  var chs = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+  $('#tb').innerHTML = chs.length ? chs.map(function (ch) {
+    var a = by[ch], qq = a.filter(function (r) { return r.k === 'quiz'; }), pp = a.filter(function (r) { return r.k === 'practice'; }), best = Math.max.apply(null, a.map(function (r) { return Math.round(r.sc / r.mx * 100); }));
+    var fmt = function (x) { return x.length ? x.map(function (r) { return Math.round(r.sc / r.mx * 100) + '%'; }).join(', ') : '—'; };
+    return '<tr><td><b>' + ch + '.</b> ' + esc(titles[ch] || '') + '</td><td>' + fmt(qq) + '</td><td>' + fmt(pp) + '</td><td>' + best + '%<div class="bar"><i style="width:' + best + '%"></i></div></td></tr>';
+  }).join('') : '<tr><td colspan="4">No scores yet. Open a chapter and take the quiz or the topic questions.</td></tr>';
+  $('#recent').innerHTML = ALL.length ? ALL.slice(-10).reverse().map(function (r) { return '<div>' + new Date(r.t).toLocaleString() + ': ' + (r.k === 'rush' ? 'Question Rush, ' + r.sc + ' points' : r.k === 'mock' ? 'Mock exam, ' + r.sc + ' / ' + r.mx : 'Chapter ' + r.ch + ' ' + (r.k === 'quiz' ? 'quiz' : 'topic questions') + ', ' + r.sc + ' / ' + r.mx) + '</div>'; }).join('') : 'Nothing yet.';
+  $('#send').onclick = function () {
+    if (!(window.BM_NAME && window.BM_NAME !== window.BM_USER)) { $('#sendMsg').textContent = 'Please type and save your name first, so your teacher knows it is you.'; $('#nm').focus(); return; }
+    var name = 'progress-' + (window.BM_USER || 'me') + '-' + new Date().toISOString().slice(0, 10) + '.json', blob = new Blob([BM.exportMine()], { type: 'application/json' });
+    try { var f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'My Biology progress' }).catch(function () {}); $('#sendMsg').textContent = 'Choose WhatsApp (or another app) to send it to your teacher.'; return; } } catch (e) {}
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    $('#sendMsg').textContent = '✅ Saved as ' + name + ' (in your Downloads). Send this file to your teacher.';
+  };
+})();
+</script></body></html>

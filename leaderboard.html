@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ctabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font:700 14px inherit;cursor:pointer;color:var(--ink)}.ctabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:18px 0 8px;flex-wrap:wrap}
+.pod{text-align:center;width:130px}.pod .blk{border-radius:14px 14px 0 0;color:#111;font:900 30px inherit;display:grid;place-items:center}.pod b{display:block;margin:6px 0 2px}.pod small{color:var(--muted)}
+.lb{width:100%;border-collapse:collapse;font-size:15px}.lb td,.lb th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.lb th{font-size:13px;color:var(--muted)}.lb tr.me{background:#fef9c3}
+.who{display:flex;align-items:center;gap:10px;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+textarea.wa{width:100%;min-height:160px;font:14px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px}
+</style></head>
+<body data-page="board" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./rush.html">⚡ Question Rush</a><a href="./mock.html">📝 Mock exams</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./index.html">‹ Home</a>
+<section class="hero" style="padding-bottom:0"><h1>🏆 Leaderboard</h1><p id="intro"></p></section>
+<div id="body"></div>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var STUDENT = window.BM_MODE === 'student', MED = ['🥇', '🥈', '🥉'];
+  function podium(rows, val, unit) {
+    var t = rows.slice(0, 3); if (!t.length) return '';
+    var ord = [t[1], t[0], t[2]], h = [90, 130, 70], col = ['#e5e7eb', '#fde68a', '#fed7aa'];
+    return '<div class="podium">' + ord.map(function (r, i) { if (!r) return '<div class="pod"></div>'; var place = i === 1 ? 0 : i === 0 ? 1 : 2; return '<div class="pod">' + BM.avatar(r.name, 56) + '<b>' + esc(r.name) + '</b><small>' + val(r) + unit + '</small><div class="blk" style="height:' + h[i] + 'px;background:' + col[i] + '">' + MED[place] + '</div></div>'; }).join('') + '</div>';
+  }
+  function table(rows, val, unit, me) { return '<table class="lb"><tr><th>#</th><th>Student</th><th>' + unit + '</th></tr>' + rows.map(function (r, i) { return '<tr class="' + (me && r.name === me ? 'me' : '') + '"><td>' + (MED[i] || i + 1) + '</td><td><span class="who">' + BM.avatar(r.name, 30) + esc(r.name) + '</span></td><td><b>' + val(r) + '</b></td></tr>'; }).join('') + '</table>'; }
+  function sections(rush, mock, act, me) {
+    return '<div class="grid3"><section class="st-card"><h2>⚡ Question Rush</h2>' + (rush.length ? podium(rush, function (r) { return r.v; }, ' pts') + table(rush, function (r) { return r.v; }, 'Best score', me) : '<p class="note">No Question Rush scores yet.</p>') + '</section>' +
+      '<section class="st-card"><h2>📝 Mock exams</h2>' + (mock.length ? table(mock, function (r) { return r.v + '%'; }, 'Average', me) : '<p class="note">No mock exam results yet.</p>') + '</section>' +
+      '<section class="st-card"><h2>🔥 Most active</h2>' + (act.length ? table(act, function (r) { return r.v; }, 'Activities', me) : '<p class="note">No activity yet.</p>') + '</section></div>';
+  }
+  /* ---------- student: the leaderboard file shared by the teacher ---------- */
+  if (STUDENT) {
+    $('#intro').textContent = 'Your teacher shares the class leaderboard as a file. Open the newest one here. Send your own progress file to your teacher so your scores are included.';
+    var draw = function () {
+      var d = BM.loadBoard(), me = BM.myName(), mine = BM.myResults(), wk = BM.week();
+      var pb = mine.filter(function (r) { return r.k === 'rush'; }).reduce(function (a, r) { return Math.max(a, r.sc); }, 0), pw = mine.filter(function (r) { return r.k === 'rush' && BM.week(r.t) === wk; }).reduce(function (a, r) { return Math.max(a, r.sc); }, 0);
+      var h = '<section class="st-card"><div class="who" style="font-size:18px">' + BM.avatar(me, 48) + esc(me) + '</div><p style="margin-top:10px">⚡ My best Question Rush: <b>' + pb + '</b> · this week: <b>' + pw + '</b></p><div class="row"><label class="btn pri" for="lbf">📂 Open leaderboard file from my teacher</label><input type="file" id="lbf" accept=".json,application/json" hidden><a class="btn" href="./my-progress.html">📤 Send my progress</a><a class="btn" href="./rush.html">⚡ Play Question Rush</a></div><div id="lbmsg" style="margin-top:6px;color:#b91c1c"></div></section>';
+      if (d) h += '<p class="note"><b>' + esc(d.cls) + '</b> · ' + esc(d.label) + ' · shared ' + new Date(d.made).toLocaleDateString() + '</p>' + sections(d.rush, d.mock, d.act, me);
+      else h += '<section class="st-card"><p>No leaderboard yet. When your teacher sends a leaderboard file, open it above.</p></section>';
+      $('#body').innerHTML = h;
+      $('#lbf').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var fr = new FileReader(); fr.onload = function () { try { BM.saveBoard(fr.result); draw(); } catch (err) { $('#lbmsg').textContent = '❌ ' + err.message; } }; fr.readAsText(f); };
+    };
+    draw(); return;
+  }
+  /* ---------- teacher / website: built from the class records ---------- */
+  $('#intro').textContent = 'Who is leading this week? Question Rush uses each student’s best score, mock exams use the average percentage. Share the leaderboard with your class as a file or a WhatsApp message.';
+  var st = { c: BM.cur(), wk: BM.week() };
+  function weeks() { var s = {}; s[BM.week()] = 1; BM.results(true).forEach(function (r) { s[BM.week(r.t)] = 1; }); return Object.keys(s).sort().reverse(); }
+  function rows() {
+    var b = BM.board(st.c, st.wk === 'all' ? BM.week() : st.wk), all = st.wk === 'all';
+    var rush = b.map(function (e) { return { name: e.name, v: all ? e.rushAll : e.rushW }; }).filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    var mock = b.map(function (e) { return { name: e.name, v: all ? e.mockAvg : e.mockAvgW }; }).filter(function (r) { return r.v != null; }).sort(function (a, b) { return b.v - a.v; });
+    var act = b.map(function (e) { return { name: e.name, v: all ? e.acts : e.actsW }; }).filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; });
+    return { rush: rush, mock: mock, act: act };
+  }
+  function label() { return st.wk === 'all' ? 'All time' : (st.wk === BM.week() ? 'This week · ' : '') + BM.weekLabel(st.wk); }
+  function draw() {
+    var R = rows(), cn = BM.className(st.c);
+    var h = '<section class="st-card"><div class="ctabs" id="ct">' + BM.classes().map(function (c) { return '<button data-c="' + c.id + '" aria-pressed="' + (c.id === st.c) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
+      '<div class="row" style="align-items:center"><label>Week <select id="wk" style="font-size:15px;padding:6px;border-radius:8px">' + weeks().map(function (w) { return '<option value="' + w + '"' + (w === st.wk ? ' selected' : '') + '>' + (w === BM.week() ? 'This week: ' : '') + BM.weekLabel(w) + '</option>'; }).join('') + '<option value="all"' + (st.wk === 'all' ? ' selected' : '') + '>All time</option></select></label>' +
+      '<button class="btn pri mini" id="share">📤 Share leaderboard file</button><button class="btn mini" id="wa">💬 WhatsApp message</button></div><div id="waBox"></div></section>';
+    h += '<p class="note"><b>' + esc(cn) + '</b> · ' + label() + '</p>' + sections(R.rush, R.mock, R.act, '');
+    if (window.BM_MODE === 'teacher') h += '<p class="note">Scores from students’ own devices appear here after you open their progress files in <a href="./settings.html#importp">Classes &amp; accounts</a>.</p>';
+    $('#body').innerHTML = h;
+    $('#ct').onclick = function (e) { var b = e.target.closest('button'); if (b) { st.c = b.dataset.c; BM.setCur(st.c); draw(); } };
+    $('#wk').onchange = function () { st.wk = this.value; draw(); };
+    $('#share').onclick = function () {
+      var d = { app: 'biology-masterclass-leaderboard', v: 1, cls: cn, week: st.wk, label: label(), made: Date.now(), rush: R.rush.slice(0, 30), mock: R.mock.slice(0, 30), act: R.act.slice(0, 30) };
+      var name = 'leaderboard-' + cn.replace(/\W+/g, '-') + '-' + (st.wk === 'all' ? 'all-time' : st.wk) + '.json', blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
+      try { var f = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Leaderboard' }).catch(function () {}); return; } } catch (e) {}
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    };
+    $('#wa').onclick = function () {
+      var line = function (r, i, u) { return (MED[i] || (i + 1) + '.') + ' ' + r.name + ': ' + r.v + u; };
+      var t = '🏆 Biology Masterclass leaderboard\n' + cn + ' · ' + label() + '\n\n⚡ Question Rush\n' + (R.rush.slice(0, 10).map(function (r, i) { return line(r, i, ' pts'); }).join('\n') || 'No scores yet') + '\n\n📝 Mock exams (average)\n' + (R.mock.slice(0, 10).map(function (r, i) { return line(r, i, '%'); }).join('\n') || 'No results yet') + '\n\nKeep going! 💪';
+      $('#waBox').innerHTML = '<p class="note" style="margin-top:10px">Copy this and paste it into your class WhatsApp group.</p><textarea class="wa" id="waT">' + esc(t) + '</textarea><div class="row"><button class="btn mini" id="cp">Copy</button></div>';
+      $('#cp').onclick = function () { var ta = $('#waT'); ta.select(); try { document.execCommand('copy'); this.textContent = '✅ Copied'; } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(function () {}); };
+    };
+  }
+  draw();
+})();
+</script></body></html>

@@ -15,7 +15,7 @@
     $('#chapters').innerHTML = Object.entries(groups).map(([lv, list]) => `<section class="sec"><h2>${lv === 'AS' ? 'AS Level' : lv === 'IGCSE' ? 'Topics' : lv}</h2><div class="grid2">${list.map((c) => card(c, `chapter.html?c=${c.n}`)).join('')}</div></section>`).join('');
   }
   if (page === 'chapter') {
-    const C = S.courses[document.body.dataset.course], n = +(new URLSearchParams(location.search).get('c') || 1), c = C.chapters.find((x) => x.n === n) || C.chapters[0];
+    const C = S.courses[document.body.dataset.course], n = +(new URLSearchParams(window.__VQ != null ? window.__VQ : location.search).get('c') || 1), c = C.chapters.find((x) => x.n === n) || C.chapters[0];
     document.title = `Chapter ${c.n} ${c.title} · ${S.brand}`; document.body.style.setProperty('--c', c.colour);
     $('#crumb').textContent = 'Chapter ' + c.n;
     const vids = (c.videos || []).map((v) => { const id = ytId(v.url); return `<div><div class="vid">${id ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>` : ''}</div><p class="vcap">${esc(v.title)}${id ? '' : ` · <a href="${esc(v.url)}">open</a>`}</p></div>`; }).join('');
@@ -61,9 +61,47 @@
   }
   // settings link in every header
   const nav = document.querySelector('nav.crumbs');
-  if (nav && !nav.querySelector('[data-set]')) nav.insertAdjacentHTML('beforeend', `<a data-set href="${root}/settings.html">⚙️ Settings</a>`);
+  const MODE = window.BM_MODE || '';
+  if (nav && !nav.querySelector('[data-set]')) nav.insertAdjacentHTML('beforeend', MODE === 'student' ? `<a data-set href="${root}/my-progress.html">📈 My progress</a>` : `<a data-set href="${root}/settings.html">⚙️ ${MODE === 'teacher' ? 'Classes &amp; accounts' : 'Settings'}</a>`);
+  if (MODE && nav) nav.insertAdjacentHTML('beforeend', `<a href="#" onclick="parent.BMlogout&&parent.BMlogout();return false" title="Sign out">🔒 Sign out</a>`);
+  if (MODE) { const lg = document.querySelector('.logo small'); if (lg) lg.innerHTML = MODE === 'teacher' ? '<b style="background:#0f172a;color:#fde68a;padding:1px 8px;border-radius:6px;letter-spacing:.06em">TEACHER</b>' : `${window.BM && BM.myPhoto && BM.myPhoto() ? `<img src="${BM.myPhoto()}" alt="" style="width:18px;height:18px;border-radius:50%;vertical-align:middle;object-fit:cover;margin-right:4px">` : ''}<b style="background:#dcfce7;color:#166534;padding:1px 8px;border-radius:6px">STUDENT · ${esc(window.BM_NAME || window.BM_USER || '')}</b>`; }
+  if (MODE) {
+    document.body.classList.add('mode-' + MODE);
+    const st = document.createElement('style');
+    st.textContent = MODE === 'teacher'
+      ? '.mode-teacher header.top{background:#0f172a;border-bottom:3px solid #fbbf24}.mode-teacher header.top .logo,.mode-teacher header.top .logo span,.mode-teacher nav.crumbs a{color:#f8fafc}.mode-teacher nav.crumbs a[aria-current]{background:#fbbf24;color:#0f172a}.tconsole{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#f8fafc;border-radius:22px;padding:22px;margin:22px 0}.tconsole h2{margin:0 0 4px;color:#fbbf24}.tconsole p{margin:0 0 14px;color:#cbd5e1}.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.ttiles a{display:block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px;color:#f8fafc;text-decoration:none}.ttiles a b{display:block;font-size:16px;margin-bottom:3px}.ttiles a span{font-size:13px;color:#cbd5e1}.ttiles a:hover{background:rgba(251,191,36,.18)}'
+      : '.mode-student header.top{background:#f0fdf4;border-bottom:3px solid #22c55e}.mode-student .course.ig{display:none}';
+    document.head.appendChild(st);
+  }
+  if (MODE === 'teacher' && page === 'home') {
+    const main = document.querySelector('main');
+    if (main) main.insertAdjacentHTML('afterbegin', `<section class="tconsole"><h2>🧑🏾‍🏫 Teacher console</h2><p>Signed in as the teacher. Teacher notes are switched on in every lesson, and the class games are available in each chapter.</p><div class="ttiles">
+      <a href="./settings.html#class"><b>👩🏾‍🎓 Classes &amp; photos</b><span>AS Level, A Level, IGCSE 1, IGCSE 2</span></a>
+      <a href="./settings.html#accounts"><b>🔑 Student logins</b><span>1000 usernames and passwords, print slips</span></a>
+      <a href="./settings.html#importp"><b>📥 Import student progress</b><span>Open the files students send you</span></a>
+      <a href="./settings.html#progress"><b>📊 Class progress</b><span>Scores by student and chapter</span></a>
+      <a href="./leaderboard.html"><b>🏆 Leaderboard</b><span>Who is leading this week</span></a>
+      <a href="./mock.html"><b>📝 Mock exams</b><span>Papers 1, 2 and 4, timed</span></a>
+      <a href="./rush.html"><b>⚡ Question Rush</b><span>90-second speed round</span></a>
+      <a href="./tools.html"><b>🧰 Study tools</b><span>Mistakes, flashcards, planner, command words</span></a>
+      <a href="./as-a-level/index.html"><b>📚 Chapters 1–19</b><span>Lessons, simulations, games, quizzes</span></a></div></section>`);
+  }
+  if (MODE === 'student' && page === 'home') {
+    const mine = window.BM ? BM.myResults() : [], g = mine.filter((x) => x.k === 'quiz' || x.k === 'practice'), avg = g.length ? Math.round(g.reduce((a, x) => a + x.sc / x.mx, 0) / g.length * 100) : null;
+    const courses0 = document.querySelector('.courses');
+    if (courses0) courses0.insertAdjacentHTML('beforebegin', `<section class="sec" style="margin-bottom:18px"><div style="background:linear-gradient(135deg,#dcfce7,#ecfeff);border:1px solid #bbf7d0;border-radius:22px;padding:24px;color:var(--ink)"><h2 style="margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${window.BM ? BM.avatar(BM.myName(), 44) : ''}👋 Welcome, ${esc(window.BM_NAME || window.BM_USER || '')}${window.BM && BM.streak ? `<span style="font-size:15px;background:#fff7ed;border:1px solid #fdba74;border-radius:999px;padding:3px 12px">${BM.streak().now ? '🔥 ' + BM.streak().now + '-day streak' : '🌙 Start a streak today'}</span>` : ''}</h2><p style="color:var(--muted);margin:0 0 10px">${g.length ? `You have completed ${g.length} quiz or topic-question set${g.length === 1 ? '' : 's'}, with an average of <b>${avg}%</b>.` : 'Take a chapter quiz or answer the topic questions: your scores are saved here on this device.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="./mock.html">📝 Mock exam</a><a class="btn pri" href="./rush.html">⚡ Question Rush</a><a class="btn" href="./tools.html">🧰 Study tools</a><a class="btn" href="./leaderboard.html">🏆 Leaderboard</a><a class="btn" href="./my-progress.html">📈 My progress</a></div></div></section>`);
+  }
+
   // class progress card on the home page
-  if (page === 'home' && window.BM) {
+  if (page === 'home' && MODE !== 'student') {
+    const cs0 = document.querySelector('.courses');
+    if (cs0) cs0.insertAdjacentHTML('afterend', `<section class="sec"><h2>Exam practice</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
+      <a href="./mock.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#111827,#374151);color:#fff;text-decoration:none"><b style="font-size:18px">📝 Mock exams</b><br><span style="opacity:.85">Paper 1, 2 and 4 format and timing. Choose your chapters.</span></a>
+      <a href="./rush.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;text-decoration:none"><b style="font-size:18px">⚡ Question Rush</b><br><span style="opacity:.85">90 seconds, streak bonuses, weekly bests.</span></a>
+      <a href="./leaderboard.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;text-decoration:none"><b style="font-size:18px">🏆 Leaderboard</b><br><span style="opacity:.9">Who is leading this week?</span></a>
+      <a href="./tools.html" style="display:block;border-radius:18px;padding:18px;background:linear-gradient(135deg,#065f46,#10b981);color:#fff;text-decoration:none"><b style="font-size:18px">🧰 Study tools</b><br><span style="opacity:.9">Mistakes, smart flashcards, planner, command words.</span></a></div></section>`);
+  }
+  if (page === 'home' && window.BM && MODE !== 'student') {
     const keep = window.BM_CLS, cards = BM.classes().map((c) => {
       const sum = BM.summary(c.id); window.BM_CLS = c.id;
       const top = sum.slice().sort((a, b) => b.game - a.game)[0], any = sum.some((e) => e.game || e.quiz[2] || e.prac[2]);
@@ -81,8 +119,8 @@
   }
   // installable offline app
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register(root + '/sw.js').catch(() => {}));
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.BMinstall = e; window.dispatchEvent(new Event('bm-install-ready')); const b = document.getElementById('homeInstall'); if (b) b.hidden = false; });
-  if (page === 'home') { const hero = document.querySelector('.hero'); if (hero) { hero.insertAdjacentHTML('beforeend', '<button class="btn pri" id="homeInstall" hidden>📲 Install the app</button>'); document.getElementById('homeInstall').onclick = () => { if (window.BMinstall) { window.BMinstall.prompt(); window.BMinstall = null; document.getElementById('homeInstall').hidden = true; } }; } }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.BMinstall = e; window.dispatchEvent(new Event('bm-install-ready')); const b = document.getElementById('homeInstall'); if (b) b.style.display = ''; });
+  if (page === 'home' && !MODE) { const hero = document.querySelector('.hero'); if (hero) { hero.insertAdjacentHTML('beforeend', '<button class="btn pri" id="homeInstall" style="display:none">📲 Install the app</button>'); document.getElementById('homeInstall').onclick = () => { if (window.BMinstall) { window.BMinstall.prompt(); window.BMinstall = null; document.getElementById('homeInstall').style.display = 'none'; } }; } }
   document.querySelectorAll('[data-brand]').forEach((e) => (e.textContent = S.brand));
   document.querySelectorAll('[data-yt]').forEach((e) => (e.href = S.youtube));
   const y = document.getElementById('yr'); if (y) y.textContent = new Date().getFullYear();

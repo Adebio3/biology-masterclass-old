@@ -1,13 +1,22 @@
 /* Biology Masterclass service worker: offline support */
-const V = 'bm-v2';
+const V = 'bm-v4';
 const CORE = [
 "./",
 "index.html",
 "settings.html",
+"mock.html",
+"rush.html",
+"leaderboard.html",
+"commands.html",
+"planner.html",
+"cards.html",
+"mistakes.html",
+"tools.html",
 "manifest.webmanifest",
 "icons/icon-192.png",
 "icons/icon-512.png",
 "assets/app.js",
+"assets/bank.js",
 "assets/classroom.js",
 "assets/data.js",
 "assets/fonts.css",

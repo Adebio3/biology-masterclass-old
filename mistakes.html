@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My mistakes · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);align-items:flex-start}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:24px}
+.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:#dcfce7}.qopts button.wrong{border-color:#dc2626;background:#fee2e2}
+
+</style></head>
+<body data-page="mistakes" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
+<section class="hero" style="padding-bottom:0"><h1>🔁 My mistakes</h1><p>Questions you got wrong in mock exams and Question Rush are saved here. Answer one correctly and it leaves the list.</p></section>
+<section class="st-card"><div class="stat" id="stat"></div><div class="row"><label>Chapter <select id="chf" style="font-size:15px;padding:6px;border-radius:8px"></select></label><button class="btn pri" id="go">Start practising</button><button class="btn" id="clr">Clear the list</button></div></section>
+<section class="st-card" id="box" hidden></section>
+<section class="st-card" id="list"></section>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/app.js"></script>
+<script>
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+</script>
+<script>
+(function () {
+  var L = 'ABCD', run = null;
+  function all() { return BM.mine('mistakes', []); }
+  function draw() {
+    var a = all(), by = {}; a.forEach(function (m) { by[m.ch] = (by[m.ch] || 0) + 1; });
+    $('#stat').innerHTML = '<div><b>' + a.length + '</b>to fix</div><div><b>' + (BM.mine('counts', {}).fixed || 0) + '</b>fixed so far</div>';
+    $('#chf').innerHTML = '<option value="0">All chapters</option>' + Object.keys(by).map(Number).sort(function (x, y) { return x - y; }).map(function (c) { return '<option value="' + c + '">' + c + '. ' + esc(CH[c] || '') + ' (' + by[c] + ')</option>'; }).join('');
+    $('#list').innerHTML = '<h2>Saved questions</h2>' + (a.length ? a.slice().reverse().slice(0, 50).map(function (m) { return '<p style="border-top:1px solid var(--line);padding-top:8px"><small class="note">Chapter ' + m.ch + '</small><br>' + m.q + '</p>'; }).join('') : '<p class="note">Nothing here. Great work! Do a mock exam or Question Rush to find areas to improve.</p>');
+    $('#go').disabled = !a.length;
+  }
+  $('#go').onclick = function () { var c = +$('#chf').value; run = shuffle(all().filter(function (m) { return !c || m.ch === c; })); run.i = 0; run.right = 0; ask(); };
+  $('#clr').onclick = function () { if (this.dataset.s) { BM.saveMine('mistakes', []); draw(); this.textContent = 'Clear the list'; delete this.dataset.s; } else { this.dataset.s = 1; this.textContent = 'Tap again to clear'; } };
+  function ask() {
+    var box = $('#box'); box.hidden = false;
+    if (run.i >= run.length) { box.innerHTML = '<h2>Done!</h2><p>You fixed <b>' + run.right + '</b> of ' + run.length + ' questions.</p><button class="btn pri" id="again">Practise again</button>'; $('#again').onclick = function () { box.hidden = true; draw(); }; draw(); return; }
+    var m = run[run.i], idx = shuffle([0, 1, 2, 3]);
+    box.innerHTML = '<p class="note">Question ' + (run.i + 1) + ' of ' + run.length + ' · Chapter ' + m.ch + '</p><p style="font-size:18px">' + m.q + '</p><div class="qopts">' + idx.map(function (i, j) { return '<button data-i="' + i + '"><b>' + L[j] + '</b>&nbsp; ' + m.o[i] + '</button>'; }).join('') + '</div><div id="fb"></div>';
+    $$('.qopts button', box).forEach(function (b) { b.onclick = function () {
+      if (box.dataset.lock) return; box.dataset.lock = 1; var ok = +b.dataset.i === m.a;
+      b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $$('.qopts button', box).forEach(function (x) { if (+x.dataset.i === m.a) x.classList.add('right'); });
+      if (ok) { run.right++; BM.saveMine('mistakes', all().filter(function (x) { return x.q !== m.q; })); BM.logActivity('fixed'); }
+      $('#fb').innerHTML = '<p class="' + (ok ? '' : 'note') + '">' + (ok ? '✅ Correct! Removed from your list.' : '❌ Not yet. It stays on your list.') + (m.why ? ' ' + m.why : '') + '</p><button class="btn pri" id="nx">Next ›</button>';
+      $('#nx').onclick = function () { delete box.dataset.lock; run.i++; ask(); };
+    }; });
+  }
+  draw();
+})();
+</script>
+</body></html>

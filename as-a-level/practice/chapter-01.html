@@ -46,5 +46,6 @@ document.getElementById('reset').onclick=()=>{qs.forEach(q=>{q.classList.remove(
 window.BM_CLS=BM.classForChapter(N,'al');row.insertAdjacentHTML('beforebegin',BM.picker('Who is answering?'));var pk=row.previousElementSibling,who=pk.querySelector('.bm-who');BM.bindPicker(pk,N,'al');
 mk.addEventListener('click',function(){var m=(document.getElementById('score').textContent||'').match(/(\d+)\s*\/\s*(\d+)/);if(!m||!who.value||done)return;done=true;BM.record({name:who.value,k:'practice',ch:N,sc:+m[1],mx:+m[2]});document.getElementById('score').insertAdjacentHTML('afterend','<span class="note" id="saved"> ✅ Saved to '+who.value.replace(/</g,'&lt;')+'’s record</span>')});
 document.getElementById('reset').addEventListener('click',function(){done=false;var s=document.getElementById('saved');if(s)s.remove()});
+if(window.BM_MODE){var sl=document.querySelector('nav.crumbs a[href$="settings.html"]');if(sl&&window.BM_MODE==='student'){sl.setAttribute('href','../../my-progress.html');sl.textContent='📈 My progress'}var nv=document.querySelector('nav.crumbs');if(nv)nv.insertAdjacentHTML('beforeend','<a href="#" onclick="parent.BMlogout&&parent.BMlogout();return false">🔒 Sign out</a>')}
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('../../sw.js').catch(function(){});})();
 </script></body></html>

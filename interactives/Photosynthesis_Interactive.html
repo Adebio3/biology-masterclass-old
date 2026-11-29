@@ -116,6 +116,35 @@
       return '<div class="bm-pick" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><b>Class</b>' + BM.classSelect() + '<b style="margin-left:6px">' + (label || 'Who is answering?') + '</b><select class="bm-who" style="font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a"><option value="">Not recorded</option>' + r.map(function (s) { return '<option' + (s.name === last ? ' selected' : '') + '>' + s.name.replace(/</g, '&lt;') + '</option>'; }).join('') + '</select></div>';
     },
   };
+  /* ---- student version: one person, scores kept for the signed-in student ---- */
+  var KM = function () { return 'bm.my.' + (window.BM_USER || 'me'); };
+  BM.myResults = function () { return read(KM(), []); };
+  BM.myName = function () { return window.BM_NAME || window.BM_USER || 'Me'; };
+  BM.exportMine = function () { return JSON.stringify({ app: 'biology-masterclass-progress', v: 1, user: window.BM_USER || '', name: BM.myName(), saved: new Date().toISOString(), results: BM.myResults() }); };
+  if (window.BM_MODE === 'student') {
+    var me = function () { return { id: 'u:' + (window.BM_USER || 'me'), name: BM.myName(), photo: '' }; };
+    BM.classes = function () { return [{ id: 'me', name: 'Me', size: 1 }]; };
+    BM.cur = function () { return 'me'; };
+    BM.roster = function () { return [me()]; };
+    BM.byName = function () { return me(); };
+    BM.names = function () { return [BM.myName()]; };
+    BM.record = function (o) { if (o.k === 'game') return; var a = BM.myResults(); a.push({ t: Date.now(), k: o.k, ch: o.ch || 0, sc: o.sc, mx: o.mx || 0 }); put(KM(), JSON.stringify(a)); };
+    BM.results = function () { return BM.myResults().map(function (r) { return { t: r.t, c: 'me', s: me().id, n: BM.myName(), k: r.k, ch: r.ch, sc: r.sc, mx: r.mx }; }); };
+    BM.classForChapter = function () { return 'me'; }; BM.setClassForChapter = function () {};
+    BM.picker = function () { return '<div class="bm-pick" style="margin:8px 0;font-size:14px;color:#166534">✅ Your score will be saved to <b>My progress</b>.<select class="bm-cls" hidden><option value="me" selected></option></select><select class="bm-who" hidden><option selected>' + BM.myName().replace(/</g, '&lt;') + '</option></select></div>'; };
+    BM.bindPicker = function () {};
+  }
+  /* ---- teacher: bring in a progress file sent by a student ---- */
+  BM.importStudentFile = function (txt) {
+    var d = JSON.parse(txt); if (!d || d.app !== 'biology-masterclass-progress') throw new Error('This is not a student progress file');
+    var c = all(), hit = null, cls = null, u = String(d.user || '').toLowerCase();
+    c.forEach(function (k) { k.roster.forEach(function (s) { if (!hit && s.user && s.user.toLowerCase() === u) { hit = s; cls = k; } }); });
+    if (!hit) return { ok: false, user: d.user, name: d.name };
+    var a = read(KS, []), seen = {};
+    a.forEach(function (r) { if (r.s === hit.id) seen[r.t + r.k + r.ch] = 1; });
+    var n = 0; (d.results || []).forEach(function (r) { if (seen[r.t + r.k + r.ch]) return; a.push({ t: r.t, c: cls.id, s: hit.id, n: hit.name, k: r.k, ch: r.ch, sc: r.sc, mx: r.mx, from: 'student' }); n++; });
+    put(KS, JSON.stringify(a)); return { ok: true, user: d.user, name: hit.name, cls: cls.name, added: n };
+  };
 })();
 
 (function () {
@@ -125,9 +154,11 @@
   var stale = false;
   var gi = Storage.prototype.getItem, si = Storage.prototype.setItem;
   var isNames = function (k) { return /^tp[0-9a-z]*\.g\.names$/.test(k); }, isScores = function (k) { return /^tp[0-9a-z]*\.g\.scores$/.test(k); };
-  Storage.prototype.getItem = function (k) { if (this === window.localStorage) { if (isNames(k)) return JSON.stringify(BM.names()); if (isScores(k)) k = k + '@' + BM.cur(); } return gi.call(this, k); };
+  var MODE = window.BM_MODE || '', isTeach = function (k) { return /^tp[0-9a-z]*\.teacher$/.test(k); };
+  Storage.prototype.getItem = function (k) { if (this === window.localStorage) { if (isNames(k)) return JSON.stringify(BM.names()); if (isScores(k)) k = k + '@' + BM.cur(); if (isTeach(k)) { if (MODE === 'student') return 'false'; if (MODE === 'teacher' && gi.call(this, k) == null) return 'true'; } } return gi.call(this, k); };
   Storage.prototype.setItem = function (k, v) {
     if (this === window.localStorage) {
+      if (MODE === 'student' && isTeach(k)) return;
       if (isNames(k)) { try { BM.syncNames(JSON.parse(v)); } catch (e) {} }
       else if (isScores(k)) { k = k + '@' + BM.cur(); try { var o = JSON.parse(gi.call(this, k) || '{}'), n = JSON.parse(v); for (var p in n) { var d = (n[p] || 0) - (o[p] || 0); if (d > 0) BM.record({ name: p, k: 'game', ch: CH, sc: d }); } } catch (e) {} }
     }
@@ -136,7 +167,10 @@
   var online = /^https?:/.test(location.protocol);
   var css = document.createElement('style');
   css.textContent = '.gname .bm-av,.glead .bm-av{margin-right:6px}.gflick .bm-av{margin-right:10px}.bm-big{display:flex;justify-content:center;margin:0 0 10px}.bm-big .bm-av{box-shadow:0 0 0 5px #fff,0 6px 20px rgba(0,0,0,.25)}.bm-pick select{background:#fff;color:#0f172a}';
+  if (MODE === 'student') css.textContent += '#modeBtn,#nav a[data-r=games],.modes{display:none!important}body.tm .teach,.teach{display:none!important}';
+  if (MODE === 'teacher') css.textContent += '#modeBtn{outline:3px solid #fde68a}';
   document.head.appendChild(css);
+  if (MODE === 'student') { var noGames = function () { if (/^#games/.test(location.hash)) location.hash = '#home'; }; window.addEventListener('hashchange', noGames); noGames(); }
   var first = function (el) { for (var i = 0; i < el.childNodes.length; i++) { var c = el.childNodes[i]; if (c.nodeType === 3 && c.textContent.trim()) return c; } return null; };
   function deco(root) {
     var q = function (s) { return root.querySelectorAll ? root.querySelectorAll(s) : []; };

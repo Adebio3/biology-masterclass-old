@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revision planner · Biology Masterclass</title>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15803d"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./assets/fonts.css"><link rel="stylesheet" href="./assets/style.css">
+<style>
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}.st-card h2{margin:0 0 8px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin:10px 0}.chgrid label{display:flex;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--bg);align-items:flex-start}
+.stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.stat div{background:var(--soft);border-radius:12px;padding:10px 14px;min-width:110px}.stat b{display:block;font-size:24px}
+.qopts{display:grid;gap:8px;margin:12px 0}.qopts button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font:16px inherit;color:var(--ink);cursor:pointer}.qopts button.right{border-color:#16a34a;background:#dcfce7}.qopts button.wrong{border-color:#dc2626;background:#fee2e2}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.wk.now{border:2px solid var(--brand)}.wk h3{margin:0 0 8px;font-size:17px}.wk label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:15px}.wk label.done span{text-decoration:line-through;color:var(--muted)}
+.big{font:800 48px Lexend,sans-serif;line-height:1}
+
+</style></head>
+<body data-page="planner" data-root=".">
+<header class="top"><div class="wrap"><a class="logo" href="./index.html"><i>B</i><span><span data-brand>Biology Masterclass</span><small>by Prohabs</small></span></a>
+<nav class="crumbs"><a href="./index.html">Home</a><a href="./tools.html">🧰 Study tools</a></nav></div></header>
+<main class="wrap"><a class="backlink" href="./tools.html">‹ Study tools</a>
+<section class="hero" style="padding-bottom:0"><h1>🗓️ Revision planner</h1><p>Set your exam date and tick the chapters you have already finished. The planner shares the rest out across the weeks you have left and keeps the last two weeks for mock exams and revision.</p></section>
+<section class="st-card" id="count"></section>
+<section class="st-card"><h2>My exam</h2><div class="row" style="align-items:center"><label>Exam <select id="exam" style="font-size:15px;padding:6px;border-radius:8px"><option value="AS">AS Level (Chapters 1–11)</option><option value="A2">A Level (Chapters 12–19)</option><option value="ALL">Full A Level (Chapters 1–19)</option></select></label><label>Date of my first paper <input type="date" id="date" style="font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line)"></label></div>
+<h2 style="font-size:17px;margin-top:14px">Chapters I have finished</h2><div class="chgrid" id="chgrid"></div><div class="row"><button class="btn pri" id="make">Make my plan</button></div><p id="err" style="color:#b91c1c;font-weight:600"></p></section>
+<section id="plan"></section>
+</main>
+<footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/app.js"></script>
+<script>
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+var CH = {}; ((window.SITE && SITE.courses.alevel.chapters) || []).forEach(function (c) { CH[c.n] = c.title; });
+</script>
+<script>
+(function () {
+  var P = BM.mine('plan', null) || { exam: 'AS', date: '', done: [], ticks: {} };
+  var ymd = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var RANGE = { AS: [1, 11], A2: [12, 19], ALL: [1, 19] };
+  function chapters() { var r = RANGE[P.exam], a = []; for (var c = r[0]; c <= r[1]; c++) a.push(c); return a; }
+  function grid() { $('#chgrid').innerHTML = chapters().map(function (c) { return '<label><input type="checkbox" value="' + c + '"' + (P.done.indexOf(c) >= 0 ? ' checked' : '') + '><span><b>' + c + '.</b> ' + esc(CH[c] || '') + '</span></label>'; }).join(''); }
+  $('#exam').value = P.exam; $('#date').value = P.date;
+  $('#exam').onchange = function () { P.exam = this.value; grid(); };
+  $('#chgrid').onchange = function () { P.done = $$('#chgrid input:checked').map(function (i) { return +i.value; }); };
+  function weeksTo(d) { return Math.max(0, Math.floor((new Date(d + 'T09:00:00') - Date.now()) / (7 * 864e5))); }
+  function countdown() {
+    if (!P.date) { $('#count').innerHTML = '<p>Set your exam date below to see your countdown.</p>'; return; }
+    var ms = new Date(P.date + 'T09:00:00') - Date.now(), d = Math.ceil(ms / 864e5);
+    $('#count').innerHTML = d > 0 ? '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div class="big">' + d + '</div><div><b>days to go</b><br><span class="note">' + new Date(P.date + 'T09:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · about ' + Math.floor(d / 7) + ' weeks</span></div></div>' : '<p>Your exam date has passed. Good luck with your results! Set a new date for your next exam.</p>';
+  }
+  function build() {
+    var left = chapters().filter(function (c) { return P.done.indexOf(c) < 0; }), W = weeksTo(P.date), study = Math.max(1, W - 2), plan = [];
+    var per = Math.ceil(left.length / study) || 0, start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+    for (var w = 0; w < Math.max(W, 1); w++) {
+      var mon = new Date(start); mon.setDate(start.getDate() + w * 7), tasks = [];
+      if (w < study) { left.slice(w * per, w * per + per).forEach(function (c) { tasks.push(['l' + c, 'Chapter ' + c + ': work through the interactive lesson and simulations']); tasks.push(['f' + c, 'Chapter ' + c + ': smart flashcards']); tasks.push(['t' + c, 'Chapter ' + c + ': topic questions and the chapter quiz']); });
+        if (!tasks.length) tasks.push(['r' + w, 'Revise finished chapters with smart flashcards and My mistakes']);
+        tasks.push(['q' + w, 'Question Rush: beat your best score this week']); }
+      else { tasks.push(['m1' + w, P.exam === 'A2' ? 'Mock exam: Paper 4 (full, timed)' : 'Mock exam: Paper 1 (full, timed)']); tasks.push(['m2' + w, P.exam === 'A2' ? 'Mock exam: Paper 4 (half, timed)' : 'Mock exam: Paper 2 (full, timed)']); tasks.push(['mm' + w, 'Fix everything in My mistakes']); tasks.push(['cw' + w, 'Command-word trainer: one full round']); }
+      plan.push({ mon: ymd(mon), tasks: tasks });
+    }
+    return plan;
+  }
+  function draw() {
+    countdown(); if (!P.plan) { $('#plan').innerHTML = ''; return; }
+    var thisMon = new Date(); thisMon.setHours(0, 0, 0, 0); thisMon.setDate(thisMon.getDate() - (thisMon.getDay() + 6) % 7); var tm = ymd(thisMon);
+    $('#plan').innerHTML = '<h2>My weekly plan</h2>' + P.plan.map(function (w, i) { var mon = new Date(w.mon + 'T12:00:00'), sun = new Date(mon); sun.setDate(mon.getDate() + 6); var f = function (d) { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+      var done = w.tasks.filter(function (t) { return P.ticks[w.mon + t[0]]; }).length;
+      return '<div class="wk' + (w.mon === tm ? ' now' : '') + '"><h3>Week ' + (i + 1) + ': ' + f(mon) + ' – ' + f(sun) + (w.mon === tm ? ' · this week' : '') + ' <small class="note">(' + done + '/' + w.tasks.length + ')</small></h3>' + w.tasks.map(function (t) { var k = w.mon + t[0], on = !!P.ticks[k]; return '<label class="' + (on ? 'done' : '') + '"><input type="checkbox" data-k="' + k + '"' + (on ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join('') + '</div>'; }).join('');
+    $$('#plan input').forEach(function (cb) { cb.onchange = function () { P.ticks[cb.dataset.k] = cb.checked; BM.saveMine('plan', P); if (cb.checked) BM.logActivity('plan'); cb.parentNode.classList.toggle('done', cb.checked); }; });
+  }
+  $('#make').onclick = function () {
+    P.date = $('#date').value; if (!P.date) { $('#err').textContent = 'Choose the date of your first paper.'; return; }
+    if (new Date(P.date) < new Date()) { $('#err').textContent = 'Choose a date in the future.'; return; }
+    $('#err').textContent = ''; P.plan = build(); BM.saveMine('plan', P); draw(); $('#plan').scrollIntoView();
+  };
+  grid(); draw();
+})();
+</script>
+</body></html>

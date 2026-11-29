@@ -47,6 +47,11 @@ table.prog tr.row:hover{background:var(--soft)}
 <div class="row" style="align-items:center"><label>Show: <select id="chSel" style="font-size:15px;padding:6px;border-radius:8px"></select></label><button class="btn mini" id="csv">⬇️ Download as spreadsheet (CSV)</button><button class="btn mini" onclick="print()">🖨 Print</button></div>
 <div class="scroll"><table class="prog"><thead><tr><th data-k="name">Student</th><th data-k="game">Game points</th><th data-k="quiz">Quizzes</th><th data-k="prac">Topic questions</th><th data-k="last">Last active</th></tr></thead><tbody id="tb"></tbody></table></div></section>
 
+<section class="st-card" id="accounts" hidden><h2>🔑 Student logins</h2><p class="note">Give each student one username and password. Type the username on the student’s card above so their progress files match them. Students sign in to the <b>student version</b> with these; this list is only in your teacher version.</p>
+<div class="row" style="align-items:center"><input type="search" id="accQ" placeholder="Search username or student" style="font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-width:240px"><button class="btn mini" id="accCsv">⬇️ Download all logins (CSV)</button><button class="btn mini" id="accSlips">🖨 Print login slips</button><label class="mini"><input type="checkbox" id="accFree"> Show unassigned only</label></div>
+<div class="scroll" style="max-height:420px;overflow:auto;margin-top:10px"><table class="prog"><thead><tr><th>Username</th><th>Password</th><th>Given to</th></tr></thead><tbody id="accTb"></tbody></table></div><p class="note" id="accMore"></p></section>
+<section class="st-card" id="importp" hidden><h2>📥 Student progress files</h2><p class="note">Students tap “Save my progress file” in their version and send it to you. Open the files here (you can choose several at once). Scores are added to the student whose username matches.</p>
+<div class="row"><label class="btn pri" for="impS">Open progress files</label><input type="file" id="impS" accept=".json,application/json" multiple hidden></div><div id="impMsg" class="note"></div></section>
 <section class="st-card" id="backup"><h2>💾 Backup</h2><p class="note">Save one backup file with all your classes, photos and results. Open it on another phone or computer with <b>Restore</b>.</p>
 <div class="row"><button class="btn pri" id="exp">Download backup</button><label class="btn" for="imp">Restore from a backup file</label><input type="file" id="imp" accept=".json,application/json" hidden><button class="btn warnbtn" id="clr">Clear results for this class</button></div><p id="bmsg" class="note"></p></section>
 
@@ -55,7 +60,7 @@ table.prog tr.row:hover{background:var(--soft)}
 <p id="instMsg" class="note"></p></section>
 </main>
 <footer><div class="wrap">© <span id="yr"></span> Biology Masterclass by Prohabs</div></footer>
-<script src="./assets/data.js"></script><script src="./assets/app.js"></script><script src="./assets/classroom.js"></script>
+<script src="./assets/data.js"></script><script src="./assets/classroom.js"></script><script src="./assets/accounts.js"></script><script src="./assets/app.js"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); }, esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -81,12 +86,13 @@ table.prog tr.row:hover{background:var(--soft)}
   function renderKids() {
     var r = BM.roster();
     $('#kids').innerHTML = r.length ? r.map(function (s) {
-      return '<div class="kid" data-id="' + s.id + '">' + BM.avatar(s.name, 84) + '<input type="text" value="' + esc(s.name) + '" aria-label="Name" maxlength="40"><div class="acts"><label class="btn mini">📷 ' + (s.photo ? 'Change' : 'Add') + ' photo<input type="file" accept="image/*" hidden></label>' + (s.photo ? '<button class="btn mini" data-a="nophoto">Remove photo</button>' : '') + '<button class="btn mini warnbtn" data-a="del">Delete</button></div></div>';
+      return '<div class="kid" data-id="' + s.id + '">' + BM.avatar(s.name, 84) + '<input type="text" value="' + esc(s.name) + '" aria-label="Name" maxlength="40">' + (window.BM_ACCOUNTS ? '<input type="text" class="un" value="' + esc(s.user || '') + '" placeholder="Login username, e.g. BM-0042" aria-label="Login username" style="font-size:13px">' : '') + '<div class="acts"><label class="btn mini">📷 ' + (s.photo ? 'Change' : 'Add') + ' photo<input type="file" accept="image/*" hidden></label>' + (s.photo ? '<button class="btn mini" data-a="nophoto">Remove photo</button>' : '') + '<button class="btn mini warnbtn" data-a="del">Delete</button></div></div>';
     }).join('') : '<p class="note">No students yet. Add your first student above.</p>';
   }
   $('#kids').addEventListener('change', function (e) {
     var card = e.target.closest('.kid'); if (!card) return; var id = card.dataset.id;
     if (e.target.type === 'file' && e.target.files[0]) BM.photoFromFile(e.target.files[0], function (p) { if (p) { BM.update(id, { photo: p }); all(); } });
+    if (e.target.classList.contains('un')) { var u = e.target.value.trim().toUpperCase(); if (u && !(window.BM_ACCOUNTS || []).some(function (a) { return a[0] === u; })) { alert(u + ' is not one of your student usernames.'); e.target.value = ''; return; } BM.update(id, { user: u }); renderAcc(); return; }
     if (e.target.type === 'text') { var v = e.target.value.trim(), other = BM.byName(v); if (!v || (other && other.id !== id)) { e.target.value = BM.roster().filter(function (s) { return s.id === id; })[0].name; return; } BM.update(id, { name: v }); all(); }
   });
   $('#kids').addEventListener('click', function (e) {
@@ -145,6 +151,31 @@ table.prog tr.row:hover{background:var(--soft)}
   $('#cacheAll').onclick = function () { if (!navigator.serviceWorker || !navigator.serviceWorker.controller) { $('#instMsg').textContent = 'Offline download needs the website address (https). Reload the page once and try again.'; return; } $('#instMsg').textContent = 'Downloading… keep this page open.'; navigator.serviceWorker.controller.postMessage('cache-all'); };
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.cached != null) $('#instMsg').textContent = '✅ Ready for offline use: ' + e.data.cached + ' files saved on this device.'; });
 
-  all();
+  /* ---------- logins (teacher version only) ---------- */
+  function owners() { var m = {}; BM.classes().forEach(function (c) { BM.roster(c.id).forEach(function (st) { if (st.user) m[st.user] = st.name + ' (' + c.name + ')'; }); }); return m; }
+  function renderAcc() {
+    if (!window.BM_ACCOUNTS) return; var q = ($('#accQ').value || '').trim().toLowerCase(), own = owners(), free = $('#accFree').checked;
+    var list = BM_ACCOUNTS.filter(function (a) { var o = own[a[0]] || ''; return (!free || !o) && (!q || a[0].toLowerCase().indexOf(q) >= 0 || o.toLowerCase().indexOf(q) >= 0); });
+    $('#accTb').innerHTML = list.slice(0, 200).map(function (a) { return '<tr><td><b>' + a[0] + '</b></td><td style="font-family:ui-monospace,monospace">' + a[1] + '</td><td>' + esc(own[a[0]] || '—') + '</td></tr>'; }).join('');
+    $('#accMore').textContent = list.length > 200 ? 'Showing 200 of ' + list.length + '. Search to find others.' : list.length + ' shown.';
+  }
+  if (window.BM_ACCOUNTS) {
+    $('#accounts').hidden = false; $('#importp').hidden = false;
+    $('#accQ').oninput = renderAcc; $('#accFree').onchange = renderAcc;
+    $('#accCsv').onclick = function () { var own = owners(), csv = 'Username,Password,Given to\n' + BM_ACCOUNTS.map(function (a) { return a[0] + ',' + a[1] + ',"' + String(own[a[0]] || '').replace(/"/g, '""') + '"'; }).join('\n'); var b = document.createElement('a'); b.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); b.download = 'student-logins.csv'; document.body.appendChild(b); b.click(); b.remove(); };
+    $('#accSlips').onclick = function () {
+      var own = owners(), free = $('#accFree').checked, q = ($('#accQ').value || '').trim().toLowerCase();
+      var list = BM_ACCOUNTS.filter(function (a) { var o = own[a[0]] || ''; return (!free || !o) && (!q || a[0].toLowerCase().indexOf(q) >= 0 || o.toLowerCase().indexOf(q) >= 0); }).slice(0, 300);
+      var w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print slips.'); return; }
+      w.document.write('<!doctype html><meta charset="utf-8"><title>Login slips</title><style>body{font-family:sans-serif;margin:10mm}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.s{border:1px dashed #64748b;border-radius:3mm;padding:4mm;break-inside:avoid}.s h4{margin:0 0 2mm;font-size:12px;color:#15803d}.s p{margin:1mm 0;font-size:13px}.s b{font-family:monospace;font-size:15px}</style><div class="g">' + list.map(function (a) { return '<div class="s"><h4>Biology Masterclass · Student</h4>' + (own[a[0]] ? '<p>' + esc(own[a[0]]) + '</p>' : '') + '<p>Username: <b>' + a[0] + '</b></p><p>Password: <b>' + a[1] + '</b></p></div>'; }).join('') + '</div><script>print()<\/script>');
+      w.document.close();
+    };
+    $('#impS').onchange = function (e) {
+      var files = [].slice.call(e.target.files), out = [], left = files.length; if (!left) return;
+      files.forEach(function (f) { var fr = new FileReader(); fr.onload = function () { try { var r = BM.importStudentFile(fr.result); out.push(r.edited ? '⛔ ' + esc(r.user) + (r.name ? ' (' + esc(r.name) + ')' : '') + ': this file has been changed after it was saved, so it was not added.' : r.ok ? '✅ ' + esc(r.name) + ' (' + esc(r.cls) + '): ' + r.added + ' new score' + (r.added === 1 ? '' : 's') : '⚠️ ' + esc(r.user) + (r.name ? ' (' + esc(r.name) + ')' : '') + ': this username is not on any student card yet. Type it on the right student’s card, then open the file again.'); } catch (err) { out.push('❌ ' + esc(f.name) + ': ' + esc(err.message)); } if (!--left) { $('#impMsg').innerHTML = out.join('<br>'); all(); $('#impS').value = ''; } }; fr.readAsText(f); });
+    };
+  }
+  if (window.BM_MODE) { var ap = $('#app'); if (ap) ap.hidden = true; }
+  all(); renderAcc();
 })();
 </script></body></html>

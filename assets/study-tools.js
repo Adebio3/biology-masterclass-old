@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const page = document.body.dataset.tool;
   const C = window.SITE.courses.alevel;
-  const n = +(new URLSearchParams(location.search).get('c') || 1);
+  const n = +(new URLSearchParams(window.__VQ != null ? window.__VQ : location.search).get('c') || 1);
   const ch = C.chapters.find((x) => x.n === n) || C.chapters[0];
   const data = (window.STUDY || {})[ch.n];
   document.body.style.setProperty('--c', ch.colour);
@@ -14,7 +14,7 @@
   const chooser = () => `<select id="chsel" aria-label="Choose chapter" style="max-width:100%;font:600 15px Lexend,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${C.chapters.filter((c) => window.STUDY[c.n]).map((c) => `<option value="${c.n}" ${c.n === ch.n ? 'selected' : ''}>Chapter ${c.n}: ${esc(c.title)}</option>`).join('')}</select>`;
   const head = (sub) => `<a class="backlink" href="chapter.html?c=${ch.n}">‹ Chapter ${ch.n}: ${esc(ch.title)}</a><div class="chhero" style="padding-bottom:10px;padding-top:14px"><div class="num">Chapter ${ch.n} · ${esc(ch.title)}</div><h1>${label}</h1><p>${sub}</p><div class="row noprint" style="margin-top:10px">${chooser()}<a class="btn" href="flashcards.html?c=${ch.n}" ${page === 'cards' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🃏 Flashcards</a><a class="btn" href="mindmap.html?c=${ch.n}" ${page === 'map' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>🧠 Mind map</a><a class="btn" href="board.html?c=${ch.n}" ${page === 'board' ? 'aria-current="page" style="border-color:var(--c)"' : ''}>✏️ Board</a></div></div>`;
   const main = $('#main');
-  const bindChooser = () => { const s = $('#chsel'); if (s) s.onchange = () => { location.search = '?c=' + s.value; }; };
+  const bindChooser = () => { const s = $('#chsel'); if (s) s.onchange = () => { if (window.BMgo) BMgo('?c=' + s.value); else location.search = '?c=' + s.value; }; };
 
   /* ---------------- FLASHCARDS ---------------- */
   if (page === 'cards') {
