@@ -15,9 +15,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var KC = 'bm.classes', KS = 'bm.results', KL = 'bm.last', KCUR = 'bm.cur';
   var DEFAULT = ['Elif', 'Semanur', 'Mahira', 'Ilham', 'Jada', 'Nyasha', 'Zikurullah'];
   var BASE = [['as', 'AS Level'], ['a2', 'A Level'], ['ig1', 'IGCSE 1'], ['ig2', 'IGCSE 2']];
-  var LS = window.localStorage;
-  var raw = function (k) { try { return Storage.prototype.getItem.call(LS, k); } catch (e) { return null; } };
-  var put = function (k, v) { try { Storage.prototype.setItem.call(LS, k, v); return true; } catch (e) { return false; } };
+  var LS = window.localStorage; var NATIVE = (typeof Storage !== "undefined") && (LS instanceof Storage);
+  var raw = function (k) { try { return (NATIVE ? Storage.prototype.getItem.call(LS, k) : LS.getItem(k)); } catch (e) { return null; } };
+  var put = function (k, v) { try { (NATIVE ? Storage.prototype.setItem.call(LS, k, v) : LS.setItem(k, v)); return true; } catch (e) { return false; } };
   var read = function (k, d) { var v = raw(k); if (v == null) return d; try { return JSON.parse(v); } catch (e) { return d; } };
   var uid = function (p) { return (p || 's') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   var stu = function (n) { return { id: uid(), name: n, photo: '' }; };
@@ -218,15 +218,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var CH = window.BM_CH || 0, CO = window.BM_COURSE || 'al';
   try { window.BM_CLS = BM.classForChapter(CH, CO); BM.roster(); } catch (e) { return; } // set up once before hooking
   var stale = false;
-  var gi = Storage.prototype.getItem, si = Storage.prototype.setItem;
+  var LSo = null; try { LSo = window.localStorage; } catch (e) {} var SP = (LSo && !(LSo instanceof Storage)) ? LSo : Storage.prototype; var gi = SP.getItem, si = SP.setItem;
   var isNames = function (k) { return /^tp[0-9a-z]*\.g\.names$/.test(k); }, isScores = function (k) { return /^tp[0-9a-z]*\.g\.scores$/.test(k); };
   var MODE = window.BM_MODE || '', isTeach = function (k) { return /^tp[0-9a-z]*\.teacher$/.test(k); };
-  Storage.prototype.getItem = function (k) { if (this === window.localStorage) { if (isNames(k)) return JSON.stringify(BM.names()); if (isScores(k)) k = k + '@' + BM.cur(); if (isTeach(k)) { if (MODE === 'student') return 'false'; if (MODE === 'teacher' && gi.call(this, k) == null) return 'true'; } } return gi.call(this, k); };
-  Storage.prototype.setItem = function (k, v) {
+  SP.getItem = function (k) { if (this === window.localStorage) { if (isNames(k)) return JSON.stringify(BM.names()); if (isScores(k)) k = k + '@' + BM.cur(); if (isTeach(k)) { if (MODE === 'student') return 'false'; if (MODE === 'teacher' && gi.call(this, k) == null) return 'true'; } } return gi.call(this, k); };
+  SP.setItem = function (k, v) {
     if (this === window.localStorage) {
       if (MODE === 'student' && isTeach(k)) return;
       if (isNames(k)) { try { BM.syncNames(JSON.parse(v)); } catch (e) {} }
-      else if (isScores(k)) { k = k + '@' + BM.cur(); try { var o = JSON.parse(gi.call(this, k) || '{}'), n = JSON.parse(v); for (var p in n) { var d = (n[p] || 0) - (o[p] || 0); if (d > 0) BM.record({ name: p, k: 'game', ch: CH, sc: d }); } } catch (e) {} }
+      else if (isScores(k)) { k = k + '@' + BM.cur(); try { var o = JSON.parse(gi.call(this, k) || '{}'), n = JSON.parse(v); for (var p in n) { var d = (n[p] || 0) - (o[p] || 0); if (d > 0) BM.record({ name: p, k: 'game', ch: CH, sc: d, x: window.BM_COURSE === 'ig' ? { co: 'ig' } : undefined }); } } catch (e) {} }
     }
     return si.call(this, k, v);
   };
@@ -247,7 +247,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     q('#gEdit:not([data-bm])').forEach(function (el) { el.dataset.bm = 1; if (online) el.insertAdjacentHTML('afterend', '<a class="btn" href="../settings.html" target="_top">⚙️ Class &amp; photos</a>'); });
     q('.qbox').forEach(function (box) { var pv = box.previousElementSibling; if (!pv || !pv.classList.contains('bm-pick')) { box.insertAdjacentHTML('beforebegin', BM.picker('Who is taking this quiz?')); BM.bindPicker(box.previousElementSibling, CH, CO, function () { stale = true; }); } });
     q('.gclass .ghead:not([data-bm])').forEach(function (el) { el.dataset.bm = 1; if (stale) { location.reload(); return; } el.insertAdjacentHTML('beforeend', '<label class="bm-clsrow" style="display:flex;gap:6px;align-items:center;font-weight:700">Class ' + BM.classSelect() + '</label>'); var cs = el.querySelector('.bm-cls'); cs.onchange = function () { BM.setClassForChapter(CH, cs.value, CO); location.reload(); }; });
-    q('.qbox .score:not([data-bm])').forEach(function (el) { el.dataset.bm = 1; var m = el.textContent.match(/(\d+)\s*\/\s*(\d+)/); var box = el.closest('.qbox'), pk = box && box.previousElementSibling, who = pk && pk.querySelector && pk.querySelector('select'); if (m && who && who.value) { BM.record({ name: who.value, k: 'quiz', ch: CH, sc: +m[1], mx: +m[2] }); el.insertAdjacentHTML('afterend', '<p style="margin:4px 0;font-size:14px">✅ Saved to ' + who.value.replace(/</g, '&lt;') + '’s record</p>'); } });
+    q('.qbox .score:not([data-bm])').forEach(function (el) { el.dataset.bm = 1; var m = el.textContent.match(/(\d+)\s*\/\s*(\d+)/); var box = el.closest('.qbox'), pk = box && box.previousElementSibling, who = pk && pk.querySelector && pk.querySelector('select'); if (m && who && who.value) { BM.record({ name: who.value, k: 'quiz', ch: CH, sc: +m[1], mx: +m[2], x: window.BM_COURSE === 'ig' ? { co: 'ig' } : undefined }); el.insertAdjacentHTML('afterend', '<p style="margin:4px 0;font-size:14px">✅ Saved to ' + who.value.replace(/</g, '&lt;') + '’s record</p>'); } });
   }
   var start = function () { deco(document); new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { deco(n.parentNode || n); } }); }); }).observe(document.body, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
